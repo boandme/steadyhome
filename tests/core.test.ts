@@ -116,3 +116,16 @@ describe("chair-stand wording", () => {
     expect(steps.some((s) => /below average for your age/.test(s.text))).toBe(false);
   });
 });
+
+describe("doctor step for the balance test", () => {
+  const base = { answers: { fell: false, unsteady: false, worry: false }, chairBelow: false, tandemFail: true, flags: 1 };
+  it("names the tandem stand time when it was tried", () => {
+    const t = nextSteps(base).find((s) => s.for === "doctor" && /tandem/.test(s.text))!.text;
+    expect(t).toMatch(/didn't reach 10 seconds in the tandem stand/);
+  });
+  it("says the test stopped before the tandem stand when it was never tried", () => {
+    const t = nextSteps({ ...base, beforeTandem: true }).find((s) => s.for === "doctor" && /tandem/.test(s.text))!.text;
+    expect(t).toMatch(/stopped before the tandem stand/);
+    expect(t).not.toMatch(/didn't reach/);
+  });
+});

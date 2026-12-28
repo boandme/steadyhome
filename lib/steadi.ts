@@ -85,12 +85,13 @@ export type Step = { for: "doctor" | "home"; text: string };
  * What to do after the check, built from the results. Phrased as questions to bring and things to do at home,
  * drawn from the actions the CDC STEADI materials list for people who screen at risk; never a diagnosis.
  */
-export function nextSteps(r: { answers: Answers; chairBelow: boolean | null; tandemFail: boolean | null; usedArms?: boolean; tugSlow?: boolean | null; flags: number }): Step[] {
+/** beforeTandem: the balance test stopped at position 1 or 2, so the tandem stand was never tried. */
+export function nextSteps(r: { answers: Answers; chairBelow: boolean | null; tandemFail: boolean | null; beforeTandem?: boolean; usedArms?: boolean; tugSlow?: boolean | null; flags: number }): Step[] {
   const s: Step[] = [];
   if (r.answers.fell) s.push({ for: "doctor", text: "Tell your doctor about the fall: when it happened, what you were doing, and whether you were hurt." });
   if (r.usedArms) s.push({ for: "doctor", text: "You needed your arms to stand up from the chair, which scores the chair-stand test 0. Ask whether a strength and balance program or physical therapy would help." });
   else if (r.chairBelow) s.push({ for: "doctor", text: "Your chair-stand score was below average for your age. Ask whether a strength and balance program or physical therapy would help." });
-  if (r.tandemFail) s.push({ for: "doctor", text: "The balance test didn't reach 10 seconds in the tandem stand, or stopped before it. Ask about physical therapy for gait and balance, or an evidence-based program such as Tai Chi." });
+  if (r.tandemFail) s.push({ for: "doctor", text: `${r.beforeTandem ? "The balance test stopped before the tandem stand." : "The balance test didn't reach 10 seconds in the tandem stand."} Ask about physical therapy for gait and balance, or an evidence-based program such as Tai Chi.` });
   if (r.tugSlow) s.push({ for: "doctor", text: `The walking test took ${TUG_LINE} seconds or more. Ask your doctor or a physical therapist to watch you walk and turn, and whether a cane or walker would help.` });
   if (r.answers.unsteady || r.answers.worry) s.push({ for: "doctor", text: "You feel unsteady or worry about falling. Say so, even if you haven't fallen: it is one of the three questions CDC asks doctors to cover." });
   if (r.flags > 0) {

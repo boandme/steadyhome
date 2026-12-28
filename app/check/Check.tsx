@@ -412,7 +412,7 @@ function Summary({ result, age, sex, answers, finalCount, usedArms, times, tug, 
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   const next = nd.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
-  const steps = nextSteps({ answers, chairBelow: result.chairBelow, tandemFail: result.tandemFail, usedArms, tugSlow: result.tugSlow, flags: result.flags });
+  const steps = nextSteps({ answers, chairBelow: result.chairBelow, tandemFail: result.tandemFail, beforeTandem: result.tandemFail === true && times[2] === null, usedArms, tugSlow: result.tugSlow, flags: result.flags });
   const mark = (l: Finding["level"]) => (l === "flag" ? <span className="font-bold text-flag">Talk about it</span> : l === "ok" ? <span className="font-bold text-held">Fine</span> : <span className="text-muted">No score</span>);
   return (
     <section className="space-y-8">
