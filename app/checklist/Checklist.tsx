@@ -27,7 +27,9 @@ export default function Checklist() {
           </li>
         ))}
       </ol>
-      <section className="sheet mt-6 p-4 sm:p-6" aria-live="polite" aria-labelledby="score-h">
+      <section className="sheet mt-6 p-4 sm:p-6" aria-labelledby="score-h">
+        {/* only the score and the result line are announced, not the whole section after every answer */}
+        <p role="status" className="sr-only">{a && Object.keys(a).length ? (r.complete ? `Your score: ${r.score} of ${r.max}. ${r.atRisk ? `${r.score} is ${CHECKLIST_LINE} or more: you may be at risk for falling.` : `Under ${CHECKLIST_LINE}.`}` : `Score so far: ${r.score}, ${r.answered} of ${CHECKLIST.length} answered.`) : ""}</p>
         <h2 id="score-h" className="text-2xl font-bold">
           {r.complete ? `Your score: ${r.score} of ${r.max}` : `Score so far: ${r.score} (${r.answered} of ${CHECKLIST.length} answered)`}
         </h2>
