@@ -37,6 +37,7 @@ html { background: var(--color-desk); color: var(--color-ink); font-size: 17px; 
 body { font-family: var(--font-sans); line-height: 1.5; font-size: 1.125rem; }
 @layer base {
   :focus-visible { outline: 4px solid #e0a200; outline-offset: 2px; }
+  h1[tabindex="-1"]:focus { outline: none; }
   h1, h2, h3 { line-height: 1.2; }
   a { text-underline-offset: 3px; }
 }

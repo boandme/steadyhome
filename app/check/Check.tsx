@@ -46,7 +46,15 @@ export default function Check() {
   const t0 = useRef(0);
   const tapsRef = useRef(0);
 
-  useEffect(() => { window.scrollTo(0, 0); }, [step, stage]);
+  const moved = useRef(false);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    // After the first render, a new step or balance position moves focus to its heading, so keyboard and
+    // screen-reader users start at the step instead of the top of the page.
+    if (!moved.current) { moved.current = true; return; }
+    const h = document.querySelector<HTMLElement>("main h1");
+    if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  }, [step, stage]);
   const clear = () => { timers.current.forEach((t) => clearInterval(t)); timers.current = []; stopSensor.current?.(); stopSensor.current = null; };
   useEffect(() => clear, []);
 
