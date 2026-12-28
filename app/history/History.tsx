@@ -14,6 +14,10 @@ export default function History() {
   const [shared, setShared] = useState(false); // opened from a link: read-only, not saved here
   const [linkNote, setLinkNote] = useState("");
   const [example, setExample] = useState(false); // made-up checks shown on an empty page: read-only, not saved
+  // the button pressed (example, back, delete) disappears with the page it changes, so focus goes to the new heading
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const [refocus, setRefocus] = useState(0);
+  useEffect(() => { if (refocus) titleRef.current?.focus(); }, [refocus]);
   useEffect(() => {
     const m = /#shared=([^&]+)/.exec(window.location.hash);
     const fromLink = m ? decodeHistory(decodeURIComponent(m[1])) : null;
@@ -49,9 +53,9 @@ export default function History() {
   const cut = pts.length ? pts[pts.length - 1].cutoff : null;
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="text-4xl font-bold">{example ? "Example progress" : shared ? "Shared progress" : "My progress"}</h1>
+      <h1 ref={titleRef} tabIndex={-1} className="text-4xl font-bold focus:outline-none">{example ? "Example progress" : shared ? "Shared progress" : "My progress"}</h1>
       {example
-        ? <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-y-2 border-ink py-2"><p>Made-up checks for a 76-year-old woman doing strength and balance exercise, to show what this page looks like after a few months. Nothing here is saved.</p><button className="btn btn-plain" onClick={() => { setExample(false); setShared(false); setH([]); }}>Back to my progress</button></div>
+        ? <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-y-2 border-ink py-2"><p>Made-up checks for a 76-year-old woman doing strength and balance exercise, to show what this page looks like after a few months. Nothing here is saved.</p><button className="btn btn-plain" onClick={() => { setExample(false); setShared(false); setH([]); setRefocus((n) => n + 1); }}>Back to my progress</button></div>
         : shared
         ? <p className="mt-2 border-y-2 border-ink py-2">A copy of {h.length} saved check{h.length === 1 ? "" : "s"}, sent as a link. It is read-only and is not saved on this device.</p>
         : <p className="mt-2 text-muted">Saved on this device only. Repeat the check every few months, or more often during an exercise program.</p>}
@@ -61,7 +65,7 @@ export default function History() {
           <p className="mt-2 max-w-2xl">After each check, this page lists the date, the chair-stand count against the CDC line for your age, and how many balance positions were held. Over a few months it shows whether strength and balance exercise is helping, which is worth bringing to the doctor too.</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link href="/check" className="btn btn-primary">Start the check</Link>
-            <button className="btn btn-plain" onClick={() => { setExample(true); setShared(true); setH(exampleHistory()); }}>See an example from three checks</button>
+            <button className="btn btn-plain" onClick={() => { setExample(true); setShared(true); setH(exampleHistory()); setRefocus((n) => n + 1); }}>See an example from three checks</button>
           </div>
         </div>
       ) : (
@@ -107,7 +111,7 @@ export default function History() {
               <button className="btn btn-plain" onClick={() => window.print()}>Print</button>
               {!shared && <button className="btn btn-plain" onClick={copyLink}>Copy a link for my physical therapist</button>}
               {!shared && <Link className="btn btn-plain" href="/plan">This week&apos;s activity plan</Link>}
-              {!shared && <button className="btn btn-plain" onClick={() => { if (confirm("Delete all saved checks on this device?")) { localStorage.removeItem("steadyhome.v1"); setH([]); } }}>Delete history</button>}
+              {!shared && <button className="btn btn-plain" onClick={() => { if (confirm("Delete all saved checks on this device?")) { localStorage.removeItem("steadyhome.v1"); setH([]); setRefocus((n) => n + 1); } }}>Delete history</button>}
             </div>
             {linkNote && <p role="status" className="no-print mt-2 break-all text-[15px] text-muted">{linkNote}</p>}
           </section>
