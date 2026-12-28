@@ -19,13 +19,13 @@ export default function Demo() {
   const [server, setServer] = useState<string | null>(null);
   const det = useRef<TransitionDetector | null>(null);
   const raf = useRef(0);
-  // Draw at the real on-screen width (at least 640 px, scrolling sideways on phones) so chart text stays at 14 px.
+  // Draw at the real on-screen width so chart text stays at 14 px and the whole recording is in view on phones.
   const box = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(1000);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const on = () => setW(Math.max(640, Math.round(el.clientWidth)));
+    const on = () => setW(Math.max(280, Math.round(el.clientWidth)));
     on();
     const ro = new ResizeObserver(on);
     ro.observe(el);
@@ -92,10 +92,10 @@ export default function Demo() {
           <button className="btn btn-plain" onClick={reset}>Reset</button>
           <span className="text-[16px] text-muted num">{(pos / rec.fs).toFixed(1)} s of {(N / rec.fs).toFixed(0)} s</span>
         </div>
-        <div ref={box} className="overflow-x-auto" tabIndex={0} role="region" aria-label="Detector chart, scrolls sideways on small screens"><svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block max-w-none" role="img" aria-label="Detector score over time with labelled activities and detected transitions">
+        <div ref={box}><svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block max-w-none" role="img" aria-label="Detector score over time with labelled activities and detected transitions">
           {rec.labels.map((l, i) => (
             <g key={i}><rect x={x(l.start)} y={T} width={x(l.end) - x(l.start)} height={H - T - B} fill={ACT[l.act]?.color ?? "#fff"} />
-              <text x={(x(l.start) + x(l.end)) / 2} y={H - B + 16} textAnchor="middle" fontSize="14" fill="#454b54">{ACT[l.act]?.name}</text></g>
+              {(W >= 600 || (l.act !== 7 && l.act !== 8)) && <text x={(x(l.start) + x(l.end)) / 2} y={H - B + 16} textAnchor="middle" fontSize="14" fill="#454b54">{ACT[l.act]?.name}</text>}</g>
           ))}
           <line x1={L} x2={W - 10} y1={y(2)} y2={y(2)} stroke="#a84300" strokeDasharray="5 4" />
           <text x={W - 14} y={y(2) - 5} textAnchor="end" fontSize="14" fill="#454b54">trigger level</text>
