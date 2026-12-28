@@ -115,7 +115,7 @@ export default function Demo() {
             <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">False alarms so far in the playback</th><td className="num py-2 text-right text-2xl font-bold">{events.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length}</td></tr>
           </tbody>
         </table>
-        <div className="no-print mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-plain" onClick={checkServer}>Analyse the whole recording at once</button>{server && <p className="text-[15px]">{server}</p>}</div>
+        <div className="no-print mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-plain" onClick={checkServer}>Analyse the whole recording at once</button><p className="text-[15px]" role="status">{server}</p></div>
         <p className="mt-3 text-[15px] text-muted">{rec.source}. Reyes-Ortiz J, Anguita D, Oneto L, Parra X (2015), Smartphone-Based Recognition of Human Activities and Postural Transitions, UCI Machine Learning Repository, doi:10.24432/C54G7M.</p>
       </div>
     </div>
