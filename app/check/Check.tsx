@@ -55,6 +55,8 @@ export default function Check() {
     const h = document.querySelector<HTMLElement>("main h1");
     if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
   }, [step, stage]);
+  // when the 30 seconds end, the controls under the keyboard user's focus disappear: start them at the count
+  useEffect(() => { if (phase === "done") document.getElementById("chair-done")?.focus({ preventScroll: true }); }, [phase]);
   const clear = () => { timers.current.forEach((t) => clearInterval(t)); timers.current = []; stopSensor.current?.(); stopSensor.current = null; };
   useEffect(() => clear, []);
 
@@ -280,7 +282,7 @@ export default function Check() {
           )}
           {phase === "done" && (
             <div className="space-y-4">
-              <p className="text-xl">Helper count: <strong className="num">{taps}</strong>{sensor === "on" && <> · phone count: <strong className="num">{phoneStands}</strong></>}</p>
+              <p id="chair-done" className="text-xl focus:outline-none" tabIndex={-1}>Helper count: <strong className="num">{taps}</strong>{sensor === "on" && <> · phone count: <strong className="num">{phoneStands}</strong></>}</p>
               {sensor === "on" && taps > 0 && Math.abs(taps - phoneStands) >= 2 && <p className="helper">The counts differ. Trust the helper; the phone can miss quick stands.</p>}
               <label className="block font-bold">Number of full stands in 30 seconds<span className="block font-normal text-muted">Change it if a tap was missed or doubled.</span><input className="field num mt-2 block max-w-40" type="number" min={0} max={60} value={finalCount} onChange={(e) => setFinalCount(e.target.value)} /></label>
               {!countOk && <p className="text-flag" role="alert">Enter a whole number of stands from 0 to 60.</p>}
