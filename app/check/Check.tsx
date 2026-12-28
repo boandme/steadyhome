@@ -57,6 +57,8 @@ export default function Check() {
   }, [step, stage]);
   // when the 30 seconds end, the controls under the keyboard user's focus disappear: start them at the count
   useEffect(() => { if (phase === "done") document.getElementById("chair-done")?.focus({ preventScroll: true }); }, [phase]);
+  // On "Go" the tap button turns on: keyboard and screen-reader users land on it instead of the page itself.
+  useEffect(() => { if (phase === "run") document.getElementById("chair-tap")?.focus({ preventScroll: true }); }, [phase]);
   // the same for balance: the start button and then the red button disappear, so focus follows the clock and then the result
   useEffect(() => {
     if (balPhase === "run") document.getElementById("bal-moved")?.focus({ preventScroll: true });
@@ -282,7 +284,7 @@ export default function Check() {
               <p className="num text-6xl font-bold" aria-live="off">{phase === "count" ? "Get ready" : <>{Math.ceil(left)} s<span className="ml-3 align-middle text-2xl font-normal text-muted">left</span></>}</p>
               <div className="mx-auto mt-3 h-3 max-w-sm bg-rule" aria-hidden="true"><div className="h-3 bg-ink" style={{ width: `${(left / 30) * 100}%` }} /></div>
               <p className="mt-6 font-bold text-helper">Helper: tap each full stand</p>
-              <button onClick={tap} disabled={phase !== "run"} className="mx-auto mt-2 flex h-52 w-52 flex-col items-center justify-center border-4 border-helper bg-helper text-white hover:bg-[#8a3700] disabled:opacity-50" aria-label="Tap for each full stand">
+              <button id="chair-tap" onClick={tap} disabled={phase !== "run"} className="mx-auto mt-2 flex h-52 w-52 flex-col items-center justify-center border-4 border-helper bg-helper text-white hover:bg-[#8a3700] disabled:opacity-50" aria-label="Tap for each full stand">
                 <span className="num text-7xl font-bold">{taps}</span><span className="text-lg">stands</span>
               </button>
               {sensor === "on" && <p className="mt-4 text-lg text-muted">Phone count: <strong className="num text-ink">{phoneStands}</strong></p>}
