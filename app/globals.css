@@ -73,7 +73,8 @@ body { font-family: var(--font-sans); line-height: 1.5; font-size: 1.125rem; }
   .sheet h1 { font-size: 20pt; }
   .sheet li + li { margin-top: 0.2rem !important; }
   .sheet td, .sheet th { padding-top: 4px !important; padding-bottom: 4px !important; }
-  .sheet .mt-8, .sheet .mt-6 { margin-top: 0.9rem !important; }
+  .sheet .mt-8, .sheet .mt-6 { margin-top: 0.6rem !important; }
+  .sheet p.text-muted { font-size: 9pt; }
   main > div { max-width: none !important; padding: 0 !important; }
   .print-plain { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
