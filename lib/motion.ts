@@ -7,14 +7,18 @@ export function motionSupported(): boolean {
   return typeof window !== "undefined" && "DeviceMotionEvent" in window;
 }
 
-/** iOS needs an explicit permission request from a tap; other browsers grant it with the page. */
-export async function requestMotion(): Promise<boolean> {
+/** iOS needs an explicit permission request from a tap; other browsers grant it with the page.
+ *  "denied" only when the person refused; "unavailable" when there is no API or no answer. */
+export async function requestMotion(): Promise<"granted" | "denied" | "unavailable"> {
   const DME = (window as unknown as { DeviceMotionEvent?: { requestPermission?: () => Promise<string> } }).DeviceMotionEvent;
-  if (!DME) return false;
+  if (!DME) return "unavailable";
   if (typeof DME.requestPermission === "function") {
-    try { return (await DME.requestPermission()) === "granted"; } catch { return false; }
+    try {
+      const r = await DME.requestPermission();
+      return r === "granted" ? "granted" : r === "denied" ? "denied" : "unavailable";
+    } catch { return "unavailable"; }
   }
-  return true;
+  return "granted";
 }
 
 /** Listen to motion. Calls onSample with g units; onRate once the sample rate is known. Returns a stop function. */

@@ -19,7 +19,7 @@ export default function Check() {
   const [sex, setSex] = useState<"female" | "male">("female");
   const [helper, setHelper] = useState(false);
   const [answers, setAnswers] = useState<Answers>({ fell: null, unsteady: null, worry: null });
-  const [sensor, setSensor] = useState<"off" | "on" | "unavailable">("off");
+  const [sensor, setSensor] = useState<"off" | "on" | "unavailable" | "denied">("off");
   // chair stand
   const [phase, setPhase] = useState<"ready" | "count" | "run" | "done">("ready");
   const [left, setLeft] = useState(30);
@@ -60,8 +60,8 @@ export default function Check() {
 
   const enableSensor = async () => {
     if (!motionSupported()) { setSensor("unavailable"); return; }
-    const ok = await requestMotion();
-    if (!ok) { setSensor("unavailable"); return; }
+    const access = await requestMotion();
+    if (access !== "granted") { setSensor(access); return; }
     // confirm samples actually arrive (desktop browsers expose the API but never fire it)
     let got = false;
     const stop = listenMotion(() => { got = true; });
@@ -213,7 +213,7 @@ export default function Check() {
             <p>Hold the phone flat against your chest under your crossed arms, or put it in a front pocket or waistband. It counts stands and watches for foot movement. The helper&apos;s count is the one that goes on the sheet.</p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <button className="btn btn-plain" onClick={enableSensor} disabled={sensor === "on"}>{sensor === "on" ? "Phone sensor on" : "Turn on the phone sensor"}</button>
-              {sensor === "unavailable" && <span className="text-flag">No motion sensor here (common on computers). The helper can count instead.</span>}
+              <span role="status" className="text-flag">{sensor === "unavailable" ? "No motion sensor here (common on computers). The helper can count instead." : sensor === "denied" ? "Motion access was not allowed. To use the sensor, reload the page and choose Allow. The helper can count instead." : ""}</span>
             </div>
           </div>
           <button className="btn btn-primary w-full text-lg" disabled={!helper || !ageOk} onClick={() => setStep(1)}>Next: three questions</button>
