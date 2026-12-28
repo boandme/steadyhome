@@ -59,7 +59,7 @@ export default function Home() {
                 <tr className="border-b-2 border-rule align-top">
                   <th scope="row" className="py-3 pr-4">Balance<span className="block font-normal text-muted">4 × 10 seconds</span></th>
                   <td data-label="You do" className="py-3 pr-4">Hold four foot positions, each harder than the last. The test stops at the first one you can&apos;t hold.
-                    <span className="mt-3 flex flex-wrap gap-2" aria-hidden="true">{BALANCE_STAGES.map((b, i) => <span key={b.n} className="origin-top-left scale-75 -mb-8 -mr-7"><Feet stage={i} /></span>)}</span>
+                    <span className="mt-3 grid max-w-[22rem] grid-cols-4 gap-2 [&_svg]:h-auto [&_svg]:w-full" aria-hidden="true">{BALANCE_STAGES.map((b, i) => <Feet key={b.n} stage={i} />)}</span>
                   </td>
                   <td data-label="Helper does" className="helper-cell py-3">Holds your arm into position, lets go, and presses a button if your feet move.</td>
                 </tr>
