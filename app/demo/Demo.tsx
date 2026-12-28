@@ -105,7 +105,7 @@ export default function Demo() {
           <path d={scores.map((v, i) => `${i ? "L" : "M"}${x(i * 5).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#1f4fa3" strokeWidth={2} />
           {events.map((e) => <g key={e}><circle cx={x(e)} cy={y(Math.min(5.6, scores[Math.floor(e / 5)] ?? 3))} r={8} fill="#1f4fa3" stroke="#fff" strokeWidth={2} /></g>)}
         </svg></div>
-        <p className="mt-2 text-[16px] text-muted">Shaded bands are the dataset&apos;s own labels (orange = a real stand or sit). Dashed grey line = the detector&apos;s score over the whole recording; press play to trace it live in blue. Blue dots = detections.</p>
+        <p className="mt-2 text-[16px] text-muted">Shaded bands are the dataset&apos;s own labels (orange = a real stand or sit). Dashed grey line = the detector&apos;s score over the whole recording; press play to trace it live in blue. Open circles = where the detector fires over the whole recording; filled blue dots = detections as the playback reaches them.</p>
         {full && <p className="mt-3 text-[18px]"><strong>Result:</strong> the detector found {full.ev.filter((e) => trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} of the {trans.length} real transitions, with {full.ev.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} false alarms, in a volunteer it was never tuned on. During a real check, the helper&apos;s count still goes on the sheet; the phone is a second opinion.</p>}
         <table className="mt-4 w-full max-w-md text-left">
           <caption className="sr-only">Detector tally</caption>
