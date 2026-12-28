@@ -57,6 +57,14 @@ export default function Check() {
   }, [step, stage]);
   // when the 30 seconds end, the controls under the keyboard user's focus disappear: start them at the count
   useEffect(() => { if (phase === "done") document.getElementById("chair-done")?.focus({ preventScroll: true }); }, [phase]);
+  // the same for balance: the start button and then the red button disappear, so focus follows the clock and then the result
+  useEffect(() => {
+    if (balPhase === "run") document.getElementById("bal-moved")?.focus({ preventScroll: true });
+    if (balPhase === "stopped") document.getElementById("bal-held")?.focus({ preventScroll: true });
+    // after Redo, the button that was pressed is gone: go back to the start button
+    if (balPhase === "ready" && document.activeElement === document.body) document.getElementById("bal-start")?.focus({ preventScroll: true });
+  }, [balPhase]);
+  useEffect(() => { if (tugPhase === "ready" && document.activeElement === document.body) document.getElementById("tug-go")?.focus({ preventScroll: true }); }, [tugPhase]);
   const clear = () => { timers.current.forEach((t) => clearInterval(t)); timers.current = []; stopSensor.current?.(); stopSensor.current = null; };
   useEffect(() => clear, []);
 
@@ -311,18 +319,18 @@ export default function Check() {
               </div>
             </div>
           </div>
-          {balPhase === "ready" && <button className="btn btn-primary w-full text-lg" onClick={startStage}>Steady? Start 10 seconds</button>}
+          {balPhase === "ready" && <button id="bal-start" className="btn btn-primary w-full text-lg" onClick={startStage}>Steady? Start 10 seconds</button>}
           {balPhase === "run" && (
             <div className="text-center">
               <p className="num text-6xl font-bold" aria-live="off">{balLeft.toFixed(1)} s<span className="ml-3 align-middle text-2xl font-normal text-muted">left</span></p>
               <div className="mx-auto mt-3 h-3 max-w-sm bg-rule" aria-hidden="true"><div className="h-3 bg-ink" style={{ width: `${(balLeft / 10) * 100}%` }} /></div>
               {moveFlag && <p className="helper mt-4">The phone felt a big movement. Did the feet move?</p>}
-              <button className="btn mt-6 w-full bg-flag text-lg text-white hover:bg-[#7a1515] hover:underline" onClick={feetMoved}>Feet moved or needed support</button>
+              <button id="bal-moved" className="btn mt-6 w-full bg-flag text-lg text-white hover:bg-[#7a1515] hover:underline" onClick={feetMoved}>Feet moved or needed support</button>
             </div>
           )}
           {balPhase === "stopped" && (
             <div className="space-y-4">
-              <p className="text-xl">Held <strong className="num">{times[stage]?.toFixed(1)} s</strong>{sway[stage] !== null && <span className="text-muted"> · movement level <span className="num">{sway[stage]}</span> mg</span>}</p>
+              <p id="bal-held" className="text-xl focus:outline-none" tabIndex={-1}>Held <strong className="num">{times[stage]?.toFixed(1)} s</strong>{sway[stage] !== null && <span className="text-muted"> · movement level <span className="num">{sway[stage]}</span> mg</span>}</p>
               {stoppedEarly ? <p className="you">Under 10 seconds, so the test stops here, as the CDC protocol says.</p> : stage < 3 ? <p>Well held. On to the next position.</p> : <p>All four positions done.</p>}
               <div className="flex gap-3">
                 <button className="btn btn-plain" onClick={() => { setTimes((t) => t.map((x, i) => (i === stage ? null : x))); setBalPhase("ready"); }}>Redo</button>
@@ -353,7 +361,7 @@ export default function Check() {
           )}
           {tugPhase === "ready" && (
             <div className="flex flex-wrap gap-3">
-              <button className="btn btn-primary flex-1 text-lg" onClick={startTug}>Go: start timing</button>
+              <button id="tug-go" className="btn btn-primary flex-1 text-lg" onClick={startTug}>Go: start timing</button>
               <button className="btn btn-plain" onClick={() => { setTug(null); void finish(null); }}>Skip this test</button>
             </div>
           )}
