@@ -39,6 +39,7 @@ export default function ActivityPlan() {
               </button>
             ))}
           </div>
+          {!from && <p className="mt-3 text-[16px] text-muted">No check is saved on this device yet, so this shows &ldquo;{LEVELS.build.name}&rdquo; as an example. <Link className="font-bold underline" href="/check">Do the check</Link> to match the week to the result, or pick the result you had.</p>}
         </fieldset>
       </div>
 
