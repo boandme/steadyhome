@@ -15,8 +15,9 @@ const STEPS = ["Before you start", "Three questions", "Chair stand", "Balance", 
 
 export default function Check() {
   const [step, setStep] = useState(0);
-  const [age, setAge] = useState("72");
-  const [sex, setSex] = useState<"female" | "male">("female");
+  const [age, setAge] = useState("");
+  const [sexPick, setSex] = useState<"female" | "male" | "">("");
+  const sex = sexPick || "female";
   const [helper, setHelper] = useState(false);
   const [answers, setAnswers] = useState<Answers>({ fell: null, unsteady: null, worry: null });
   const [sensor, setSensor] = useState<"off" | "on" | "unavailable" | "denied">("off");
@@ -218,7 +219,7 @@ export default function Check() {
           <p>The check takes about 10 minutes: three questions, a 30-second chair stand and four balance positions. You need a sturdy chair without arms, pushed against a wall, and a helper.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="font-bold">Age<input className="field num" type="number" inputMode="numeric" min={18} max={110} value={age} onChange={(e) => setAge(e.target.value)} /></label>
-            <label className="font-bold">Sex (for the CDC score table)<select className="field" value={sex} onChange={(e) => setSex(e.target.value as "female" | "male")}><option value="female">Female</option><option value="male">Male</option></select></label>
+            <label className="font-bold">Sex (for the CDC score table)<select className="field" value={sexPick} onChange={(e) => setSex(e.target.value as "female" | "male")}><option value="" disabled>Choose</option><option value="female">Female</option><option value="male">Male</option></select></label>
           </div>
           <div className="helper">
             <span className="who">Helper</span>
@@ -232,9 +233,10 @@ export default function Check() {
               <span role="status" className="text-flag">{sensor === "unavailable" ? "No motion sensor here (common on computers). The helper can count instead." : sensor === "denied" ? "Motion access was not allowed. To use the sensor, reload the page and choose Allow. The helper can count instead." : ""}</span>
             </div>
           </div>
-          <button className="btn btn-primary w-full text-lg" disabled={!helper || !ageOk} onClick={() => setStep(1)}>Next: three questions</button>
-          {!helper && ageOk && <p className="text-muted">Tick the helper box to go on. No helper today? <Link href="/checklist" className="font-bold text-act underline hover:decoration-2">Answer the 12-question checklist</Link> on your own instead.</p>}
-          {!ageOk && <p className="text-flag">Enter an age between 18 and 110.</p>}
+          <button className="btn btn-primary w-full text-lg" disabled={!helper || !ageOk || !sexPick} onClick={() => setStep(1)}>Next: three questions</button>
+          {!helper && ageOk && sexPick && <p className="text-muted">Tick the helper box to go on. No helper today? <Link href="/checklist" className="font-bold text-act underline hover:decoration-2">Answer the 12-question checklist</Link> on your own instead.</p>}
+          {(age === "" || (ageOk && !sexPick)) && <p className="text-muted">Enter the age and sex of the person doing the check: the CDC chair-stand line depends on both.</p>}
+          {age !== "" && !ageOk && <p className="text-flag">Enter an age between 18 and 110.</p>}
         </section>
       )}
 
