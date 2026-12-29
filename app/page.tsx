@@ -12,7 +12,7 @@ export default function Home() {
   const rows = [
     ["Three key questions", "Yes to 2 of 3 (fallen, worried)", true],
     ["30-second chair stand", `${EXAMPLE.chairStands} stands; CDC line ${r.chairCutoff}`, r.chairBelow],
-    ["4-stage balance", "Held 2 of 4; tandem 6.2 s", r.tandemFail],
+    ["4-stage balance", "Held 2 of 4; tandem 6.2 s", r.tandemFail],
   ] as const;
   return (
     <div>

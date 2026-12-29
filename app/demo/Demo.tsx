@@ -90,7 +90,7 @@ export default function Demo() {
             <select className="field mt-0 w-auto" value={speed} onChange={(e) => setSpeed(Number(e.target.value))}><option value={1}>1×</option><option value={4}>4×</option><option value={10}>10×</option></select>
           </label>
           <button className="btn btn-plain" onClick={reset}>Reset</button>
-          <span className="text-[16px] text-muted"><span className="num">{(pos / rec.fs).toFixed(1)}</span> s of <span className="num">{(N / rec.fs).toFixed(0)}</span> s</span>
+          <span className="text-[16px] text-muted"><span className="num">{(pos / rec.fs).toFixed(1)}</span> s of <span className="num">{(N / rec.fs).toFixed(0)}</span> s</span>
         </div>
         <div ref={box}><svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block max-w-none" role="img" aria-label="Detector score over time with labelled activities and detected transitions">
           {rec.labels.map((l, i) => (

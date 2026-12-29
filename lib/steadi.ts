@@ -63,7 +63,7 @@ export function score(inp: Input) {
     if (tandemFail && stoppedEarly && b[2] === null)
       findings.push({ level: "flag", text: `Couldn't hold position ${held + 1} (${BALANCE_STAGES[held].name.toLowerCase()}) for 10 seconds, so the test stopped before the tandem stand. CDC: an older adult who cannot hold the tandem stand for at least 10 seconds is at increased risk of falling.` });
     else if (tandemFail) findings.push({ level: "flag", text: "Couldn't hold the tandem stand for 10 seconds. CDC: an older adult who cannot hold the tandem stand for at least 10 seconds is at increased risk of falling." });
-    else findings.push({ level: tandemFail === false ? "ok" : "info", text: `Held ${held} of 4 positions for 10 seconds${held < 4 && b[held] !== null ? `; position ${held + 1} for ${(b[held] as number).toFixed(1)} s` : ""}.` });
+    else findings.push({ level: tandemFail === false ? "ok" : "info", text: `Held ${held} of 4 positions for 10 seconds${held < 4 && b[held] !== null ? `; position ${held + 1} for ${(b[held] as number).toFixed(1)} s` : ""}.` });
   }
   let tugSlow: boolean | null = null;
   if (inp.tug !== null && inp.tug !== undefined) {

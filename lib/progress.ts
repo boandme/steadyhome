@@ -31,12 +31,12 @@ export function progressSummary(checks: SavedCheck[], tz?: string): string[] {
   const walk = checks.filter((c) => typeof c.tug === "number").map((c) => ({ at: c.at, t: c.tug as number }));
   if (walk.length >= 2) {
     const a = walk[0], b = walk[walk.length - 1], d = +(b.t - a.t).toFixed(1);
-    let s = `Walking test: ${a.t.toFixed(1)} s on ${day(a.at)}, ${b.t.toFixed(1)} s on ${day(b.at)}${d < 0 ? ` (${(-d).toFixed(1)} s faster)` : d > 0 ? ` (${d.toFixed(1)} s slower)` : ""}.`;
+    let s = `Walking test: ${a.t.toFixed(1)} s on ${day(a.at)}, ${b.t.toFixed(1)} s on ${day(b.at)}${d < 0 ? ` (${(-d).toFixed(1)} s faster)` : d > 0 ? ` (${d.toFixed(1)} s slower)` : ""}.`;
     s += b.t >= 12 ? " The latest is still 12 seconds or more, the CDC line." : " The latest is under the CDC line of 12 seconds.";
     if (d >= 1) s += " Slower is worth mentioning to the doctor.";
     out.push(s);
   } else if (walk.length === 1) {
-    out.push(`One walking-test time so far (${walk[0].t.toFixed(1)} s on ${day(walk[0].at)}).`);
+    out.push(`One walking-test time so far (${walk[0].t.toFixed(1)} s on ${day(walk[0].at)}).`);
   }
   return out;
 }
