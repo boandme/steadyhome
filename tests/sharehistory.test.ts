@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodeHistory, encodeHistory, exampleHistory, type SharedEntry } from "@/lib/sharehistory";
+import { decodeHistory, encodeHistory, exampleHistory, readSharedHash, type SharedEntry } from "@/lib/sharehistory";
 import { score } from "@/lib/steadi";
 import { progressSummary } from "@/lib/progress";
 
@@ -27,5 +27,17 @@ describe("example history", () => {
     for (const e of h) expect(score({ age: e.age, sex: "female", answers: e.answers as never, chairStands: e.chairStands, usedArms: e.usedArms, balance: e.balance, tug: e.tug }).flags).toBe(e.flags);
     expect(progressSummary(h as never, "UTC").join(" ")).toContain("up 4");
     expect(decodeHistory(encodeHistory(h))).toHaveLength(3);
+  });
+});
+
+describe("readSharedHash", () => {
+  it("reads a full link, and calls a cut-off or broken one unreadable instead of throwing", () => {
+    const code = encodeHistory(exampleHistory(new Date("2026-06-01T10:00:00Z")));
+    expect(Array.isArray(readSharedHash(`#shared=${code}`))).toBe(true);
+    expect(readSharedHash("")).toBeNull();
+    expect(readSharedHash("#top")).toBeNull();
+    expect(readSharedHash(`#shared=${code.slice(0, Math.floor(code.length / 2))}`)).toBe("unreadable");
+    expect(readSharedHash("#shared=SH1.%E0%A4%A")).toBe("unreadable");
+    expect(readSharedHash("#shared=garbage")).toBe("unreadable");
   });
 });

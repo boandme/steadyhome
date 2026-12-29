@@ -17,6 +17,13 @@ export function encodeHistory(h: SharedEntry[]): string {
 }
 
 /** Reads a link made by encodeHistory; rows that don't check out are dropped. Null if nothing is usable. */
+/** The checks in a page address's "#shared=" part: null when there is none, "unreadable" when it is cut off or broken. */
+export function readSharedHash(hash: string): SharedEntry[] | null | "unreadable" {
+  const m = /#shared=([^&]*)/.exec(hash);
+  if (!m) return null;
+  try { return decodeHistory(decodeURIComponent(m[1])) ?? "unreadable"; } catch { return "unreadable"; }
+}
+
 export function decodeHistory(code: string): SharedEntry[] | null {
   if (!code.startsWith("SH1.")) return null;
   try {

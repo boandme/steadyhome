@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { positionsHeld, progressSummary } from "@/lib/progress";
 import { LEVELS, levelFromCheck } from "@/lib/activity";
-import { decodeHistory, encodeHistory, exampleHistory } from "@/lib/sharehistory";
+import { encodeHistory, exampleHistory, readSharedHash } from "@/lib/sharehistory";
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
@@ -13,15 +13,16 @@ export default function History() {
   const [h, setH] = useState<Entry[] | null>(null);
   const [shared, setShared] = useState(false); // opened from a link: read-only, not saved here
   const [linkNote, setLinkNote] = useState("");
+  const [badLink, setBadLink] = useState(false); // opened from a shared link that could not be read
   const [example, setExample] = useState(false); // made-up checks shown on an empty page: read-only, not saved
   // the button pressed (example, back, delete) disappears with the page it changes, so focus goes to the new heading
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [refocus, setRefocus] = useState(0);
   useEffect(() => { if (refocus) titleRef.current?.focus(); }, [refocus]);
   useEffect(() => {
-    const m = /#shared=([^&]+)/.exec(window.location.hash);
-    const fromLink = m ? decodeHistory(decodeURIComponent(m[1])) : null;
-    if (fromLink) { setShared(true); setH(fromLink); return; }
+    const fromLink = readSharedHash(window.location.hash);
+    if (fromLink && fromLink !== "unreadable") { setShared(true); setH(fromLink); return; }
+    if (fromLink === "unreadable") setBadLink(true);
     try { setH(JSON.parse(localStorage.getItem("steadyhome.v1") ?? "[]")); } catch { setH([]); }
   }, []);
   const copyLink = async () => {
@@ -59,6 +60,7 @@ export default function History() {
         : shared
         ? <p className="mt-2 border-y-2 border-ink py-2">A copy of {h.length} saved check{h.length === 1 ? "" : "s"}, sent as a link. It is read-only and is not saved on this device.</p>
         : <p className="mt-2 text-muted">Saved on this device only. Repeat the check every few months, or more often during an exercise program.</p>}
+      {badLink && !example && !shared && <p role="alert" className="helper mt-4">This shared link could not be read: it may have been cut off when it was copied or sent. Ask for the link again. Below are the checks saved on this device, if any.</p>}
       {h.length === 0 ? (
         <div className="sheet mt-6 p-6 sm:p-8">
           <p className="text-xl font-bold">No checks saved on this device yet.</p>
