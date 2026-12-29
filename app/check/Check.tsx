@@ -336,7 +336,7 @@ export default function Check() {
           )}
           {balPhase === "stopped" && (
             <div className="space-y-4">
-              <p id="bal-held" className="text-xl focus:outline-none" tabIndex={-1}>Held <strong><span className="num">{times[stage]?.toFixed(1)}</span> s</strong>{sway[stage] !== null && <span className="text-muted"> · movement level <span className="num">{sway[stage]}</span> mg</span>}</p>
+              <p id="bal-held" className="text-xl focus:outline-none" tabIndex={-1}>Held <strong><span className="num">{times[stage]?.toFixed(1)}</span> s</strong>{sway[stage] !== null && <span className="text-muted"> · movement level <span className="num">{sway[stage]}</span> mg</span>}</p>
               {stoppedEarly ? <p className="you">Under 10 seconds, so the test stops here, as the CDC protocol says.</p> : stage < 3 ? <p>Well held. On to the next position.</p> : <p>All four positions done.</p>}
               <div className="flex gap-3">
                 <button className="btn btn-plain" onClick={() => { setTimes((t) => t.map((x, i) => (i === stage ? null : x))); setBalPhase("ready"); }}>Redo</button>
@@ -352,7 +352,7 @@ export default function Check() {
       {step === 4 && (
         <section className="sheet space-y-6 p-4 sm:p-8">
           <h1 className="text-3xl font-bold sm:text-4xl">Walking test: Timed Up and Go</h1>
-          <p className="text-lg">Optional, the third STEADI test. You need a chair, a mark on the floor 10 feet (3 meters) away, and room to turn.</p>
+          <p className="text-lg">Optional, the third STEADI test. You need a chair, a mark on the floor 10 feet (3 meters) away, and room to turn.</p>
           {tugPhase !== "run" && (
             <div className="space-y-4">
               <div className="you">
