@@ -56,7 +56,7 @@ export default function ActivityPlan() {
               {d.blocks.length ? (
                 <ul className="space-y-2 print:space-y-0">
                   {d.blocks.map((b, i) => (
-                    <li key={i} className="flex gap-3">
+                    <li key={i} className="flex flex-col items-start gap-1 sm:flex-row sm:gap-3 print:flex-row print:gap-3">
                       <span className={`inline-block h-fit min-w-[6.5rem] whitespace-nowrap rounded px-2 py-0.5 text-center text-[15px] font-bold ${KIND[b.kind].cls}`}>{KIND[b.kind].label}{b.minutes ? `\u00a0${b.minutes}\u00a0min` : ""}</span>
                       <span>{b.text}</span>
                     </li>
