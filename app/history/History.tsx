@@ -94,7 +94,7 @@ export default function History() {
               {[...h].reverse().map((e, i) => (
                 <li key={i} className="border-b-2 border-rule py-3">
                   <p className="font-bold">{longDate(e.at)}</p>
-                  <p>Chair stands: <span className="num">{e.chairStands === null ? "not done" : e.usedArms ? "0 (arms)" : e.chairStands}</span> · balance: {e.balance.every((b) => b === null) ? "not done" : `${positionsHeld(e.balance)} of 4`}{typeof e.tug === "number" && <> · walking test: <span className="num">{e.tug.toFixed(1)}</span> s</>}</p>
+                  <p>Chair stands: {e.chairStands === null ? "not done" : <span className="num">{e.usedArms ? "0 (arms)" : e.chairStands}</span>} · balance: {e.balance.every((b) => b === null) ? "not done" : `${positionsHeld(e.balance)} of 4`}{typeof e.tug === "number" && <> · walking test: <span className="num">{e.tug.toFixed(1)}</span> s</>}</p>
                   <p className="text-muted">Questions answered yes: <span className="num">{Object.values(e.answers).filter((x) => x === true).length}</span> of 3 · results to discuss: <span className="num">{e.flags}</span></p>
                   {(() => { const l = levelFromCheck(e); return l ? <p>Activity plan: {LEVELS[l].name.toLowerCase()}</p> : null; })()}
                 </li>
@@ -104,7 +104,7 @@ export default function History() {
               <caption className="sr-only">Every saved check, newest first</caption>
               <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-3 font-semibold">Date</th><th className="pr-3 font-semibold">Questions (yes)</th><th className="pr-3 font-semibold">Chair stands</th><th className="pr-3 font-semibold">Balance positions held</th><th className="pr-3 font-semibold">Walking test</th><th className="pr-3 font-semibold">Results to discuss</th><th className="font-semibold">Activity plan</th></tr></thead>
               <tbody>{[...h].reverse().map((e, i) => (
-                <tr key={i} className="border-b-2 border-rule"><td className="py-2 pr-3 whitespace-nowrap">{longDate(e.at)}</td><td className="pr-3">{Object.values(e.answers).filter((x) => x === true).length} of 3</td><td className="num pr-3">{e.chairStands === null ? "not done" : e.usedArms ? "0 (arms)" : e.chairStands}</td><td className="pr-3">{e.balance.every((b) => b === null) ? "not done" : `${positionsHeld(e.balance)} of 4`}</td><td className="pr-3">{typeof e.tug === "number" ? <><span className="num">{e.tug.toFixed(1)}</span> s</> : "not done"}</td><td className="num pr-3">{e.flags}</td><td>{(() => { const l = levelFromCheck(e); return l ? LEVELS[l].name : "–"; })()}</td></tr>
+                <tr key={i} className="border-b-2 border-rule"><td className="py-2 pr-3 whitespace-nowrap">{longDate(e.at)}</td><td className="pr-3">{Object.values(e.answers).filter((x) => x === true).length} of 3</td><td className="pr-3">{e.chairStands === null ? "not done" : <span className="num">{e.usedArms ? "0 (arms)" : e.chairStands}</span>}</td><td className="pr-3">{e.balance.every((b) => b === null) ? "not done" : `${positionsHeld(e.balance)} of 4`}</td><td className="pr-3">{typeof e.tug === "number" ? <><span className="num">{e.tug.toFixed(1)}</span> s</> : "not done"}</td><td className="num pr-3">{e.flags}</td><td>{(() => { const l = levelFromCheck(e); return l ? LEVELS[l].name : "–"; })()}</td></tr>
               ))}</tbody>
             </table>
             <div className="no-print mt-4 flex flex-wrap gap-3">
