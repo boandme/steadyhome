@@ -16,7 +16,7 @@ export default function Checklist() {
           <li key={q.id} className="py-4">
             <fieldset>
               <legend className="text-xl font-bold"><span className="num mr-2 text-muted">{n + 1}.</span>{q.text}</legend>
-              <p className="mt-1 text-[16px] text-muted">{q.why} <span className="font-semibold text-ink">Yes = {q.points} {q.points === 1 ? "point" : "points"}.</span></p>
+              <p className="mt-1 text-[16px] text-muted">{q.why} <span className="whitespace-nowrap font-semibold text-ink">Yes = {q.points} {q.points === 1 ? "point" : "points"}.</span></p>
               <p className="print-only hidden font-bold">{a[q.id] === undefined ? "Yes \u2610   No \u2610" : `Answer: ${a[q.id] ? "Yes" : "No"}`}</p>
               <div className="mt-3 grid grid-cols-2 gap-3 sm:max-w-md">
                 {[true, false].map((v) => (
