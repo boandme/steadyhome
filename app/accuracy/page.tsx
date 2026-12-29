@@ -20,7 +20,7 @@ export default function Accuracy() {
         ))}
         </tbody>
       </table>
-      <p className="mt-3 text-[16px] text-muted">Tuning volunteers: {pct(v.dev.recall)} found, {pct(v.dev.precision)} real. Median timing error of a found transition: {v.test.timingMedianAbsS} s on the held-out volunteers ({v.dev.timingMedianAbsS} s on the tuning ones). Settings chosen: tilt {v.params.tilt}°, movement {v.params.move} g, slow gravity filter {v.params.tau_s} s.</p>
+      <p className="mt-3 text-[16px] text-muted">Tuning volunteers: {pct(v.dev.recall)} found, {pct(v.dev.precision)} real. Median timing error of a found transition: {v.test.timingMedianAbsS.toFixed(2)} s on the held-out volunteers ({v.dev.timingMedianAbsS.toFixed(2)} s on the tuning ones). Settings chosen: tilt {v.params.tilt}°, movement {v.params.move} g, slow gravity filter {v.params.tau_s} s.</p>
 
       <h2 className="mt-10 border-t-2 border-ink pt-4 text-2xl font-bold">Back-to-back repetitions: weaker</h2>
       <p className="mt-2">The dataset has single transitions with pauses between them, not a 30-second test. As a stress test I spliced real stand-ups and sit-downs from the held-out volunteers into continuous sequences of {v.spliced.repsTested.slice(0, -1).join(", ")} and {v.spliced.repsTested.at(-1)} repetitions ({v.spliced.trials} sequences). The phone counted exactly right in {pct(v.spliced.exact)} and within one stand in {pct(v.spliced.within1)}, and it tended to undercount (average {String(v.spliced.meanError).replace("-", "−")} stands). The spliced movements are slower than a real test (about {v.spliced.meanSecondsPerRep} s per repetition), and splicing adds artefacts, so this is a rough check, not a measurement.</p>
