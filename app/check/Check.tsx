@@ -328,7 +328,7 @@ export default function Check() {
           {balPhase === "ready" && <button id="bal-start" className="btn btn-primary w-full text-lg" onClick={startStage}>Steady? Start 10 seconds</button>}
           {balPhase === "run" && (
             <div className="text-center">
-              <p className="num text-6xl font-bold" aria-live="off">{balLeft.toFixed(1)} s<span className="ml-3 align-middle text-2xl font-normal text-muted">left</span></p>
+              <p className="text-6xl font-bold" aria-live="off"><span className="num">{balLeft.toFixed(1)}</span> s<span className="ml-3 align-middle text-2xl font-normal text-muted">left</span></p>
               <div className="mx-auto mt-3 h-3 max-w-sm bg-rule" aria-hidden="true"><div className="h-3 bg-ink" style={{ width: `${(balLeft / 10) * 100}%` }} /></div>
               {moveFlag && <p className="helper mt-4">The phone felt a big movement. Did the feet move?</p>}
               <button id="bal-moved" className="btn mt-6 w-full bg-flag text-lg text-white hover:bg-[#7a1515] hover:underline" onClick={feetMoved}>Feet moved or needed support</button>
@@ -336,7 +336,7 @@ export default function Check() {
           )}
           {balPhase === "stopped" && (
             <div className="space-y-4">
-              <p id="bal-held" className="text-xl focus:outline-none" tabIndex={-1}>Held <strong className="num">{times[stage]?.toFixed(1)} s</strong>{sway[stage] !== null && <span className="text-muted"> · movement level <span className="num">{sway[stage]}</span> mg</span>}</p>
+              <p id="bal-held" className="text-xl focus:outline-none" tabIndex={-1}>Held <strong><span className="num">{times[stage]?.toFixed(1)}</span> s</strong>{sway[stage] !== null && <span className="text-muted"> · movement level <span className="num">{sway[stage]}</span> mg</span>}</p>
               {stoppedEarly ? <p className="you">Under 10 seconds, so the test stops here, as the CDC protocol says.</p> : stage < 3 ? <p>Well held. On to the next position.</p> : <p>All four positions done.</p>}
               <div className="flex gap-3">
                 <button className="btn btn-plain" onClick={() => { setTimes((t) => t.map((x, i) => (i === stage ? null : x))); setBalPhase("ready"); }}>Redo</button>
@@ -374,13 +374,13 @@ export default function Check() {
           {tugPhase === "run" && (
             <div className="text-center">
               <p className="text-xl font-bold">Walking. Helper, stay close.</p>
-              <p className="num mt-3 text-6xl font-bold" aria-live="off">{tugNow.toFixed(1)} s</p>
+              <p className="mt-3 text-6xl font-bold" aria-live="off"><span className="num">{tugNow.toFixed(1)}</span> s</p>
               <button autoFocus className="btn btn-primary mt-6 w-full text-lg" onClick={stopTug}>Sat back down: stop</button>
             </div>
           )}
           {tugPhase === "done" && tug !== null && (
             <div className="space-y-4">
-              <p className="text-xl">Took <strong className="num">{tug.toFixed(1)} s</strong>.</p>
+              <p className="text-xl">Took <strong><span className="num">{tug.toFixed(1)}</span> s</strong>.</p>
               {tug < TUG_TOO_FAST ? (
                 <p className="bg-flag-soft p-3 text-flag" role="alert">That is faster than anyone can stand up, walk 10 feet, turn, walk back and sit down (it takes most people 7 seconds or more). Stop may have been tapped by mistake, so please redo it.</p>
               ) : (
@@ -514,7 +514,7 @@ function Glance({ stands, cutoff, times }: { stands: number | null; cutoff: numb
                   <rect x="12" y="0" width="16" height="48" fill="#e9eef4" />
                   <rect x="12" y={48 - h * 48} width="16" height={h * 48} fill={t !== null && t >= 10 ? "#1e6b3a" : "#9b1c1c"} />
                 </svg>
-                <p className="num mt-1 text-[16px]">{t === null ? "not tried" : `${t} s`}</p>
+                <p className="mt-1 text-[16px]">{t === null ? "not tried" : <><span className="num">{t}</span> s</>}</p>
                 <p className="text-[14px] text-muted">Position {b.n}</p>
               </div>
             );
