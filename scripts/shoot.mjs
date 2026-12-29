@@ -58,4 +58,10 @@ await m.getByText("I will stand right next to them").click();
 await m.getByRole("button", { name: "Next: three questions" }).click();
 await m.screenshot({ path: `${out}/10-mobile.png` });
 await page.goto(`${URL}/history`); await page.waitForTimeout(500);
+// activity plan as a first visit sees it (no saved check), from the result question down
+const cold = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage();
+await cold.goto(`${URL}/plan`); await cold.getByText("Which result is closest to your check?").waitFor(); await cold.waitForTimeout(400);
+const legendY = await cold.getByText("Which result is closest to your check?").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+await cold.evaluate((y) => window.scrollTo(0, y), legendY - 24); await cold.waitForTimeout(350);
+await cold.screenshot({ path: `${out}/06-activity-plan.png` });
 await browser.close();
