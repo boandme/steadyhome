@@ -147,3 +147,18 @@ describe("doctor step for the balance test", () => {
     expect(t).not.toMatch(/didn't reach/);
   });
 });
+
+describe("trace analysis API", () => {
+  it("skips rows that are not three numbers instead of letting them blank the count", async () => {
+    const { POST } = await import("@/app/api/analyze/route.api");
+    const fs = rec.fs as number;
+    const clean = (await (await POST(new Request("http://x/api/analyze", { method: "POST", body: JSON.stringify({ fs, rows }) }))).json());
+    const dirty = [[1, 0], ...rows.slice(0, 5), [null, null, null], ...rows.slice(5)];
+    const r = (await (await POST(new Request("http://x/api/analyze", { method: "POST", body: JSON.stringify({ fs, rows: dirty }) }))).json());
+    expect(clean.transitions).toBeGreaterThan(0);
+    expect(r.transitions).toBe(clean.transitions);
+    expect(r.skipped).toBe(2);
+    const short = await POST(new Request("http://x/api/analyze", { method: "POST", body: JSON.stringify({ fs, rows: Array.from({ length: fs * 3 }, () => [1, 0]) }) }));
+    expect(short.status).toBe(400);
+  });
+});
