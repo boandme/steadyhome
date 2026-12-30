@@ -8,7 +8,8 @@ export const CHAIR_CUTOFFS: { from: number; to: number; men: number; women: numb
   { from: 90, to: 94, men: 7, women: 4 },
 ];
 export function chairCutoff(age: number, sex: Sex): number | null {
-  const row = CHAIR_CUTOFFS.find((r) => age >= r.from && age <= r.to);
+  const years = Math.floor(age); // age in whole years, so 64.5 falls in the 60-64 row, not between rows
+  const row = CHAIR_CUTOFFS.find((r) => years >= r.from && years <= r.to);
   return row ? (sex === "male" ? row.men : row.women) : null;
 }
 

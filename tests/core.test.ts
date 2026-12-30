@@ -53,6 +53,15 @@ describe("STEADI scoring", () => {
     expect(chairCutoff(67, "female")).toBe(11);
     expect(chairCutoff(92, "female")).toBe(4);
     expect(chairCutoff(55, "male")).toBeNull();
+    expect(chairCutoff(64.5, "male")).toBe(14);
+    expect(chairCutoff(94.9, "female")).toBe(4);
+  });
+  it("the scoring API counts age in whole years, like the summary's chart (64.5 uses the 60-64 line)", async () => {
+    const { POST } = await import("@/app/api/score/route.api");
+    const call = async (age: number) => (await (await POST(new Request("http://x/api/score", { method: "POST", body: JSON.stringify({ age, sex: "male", answers: {}, chairStands: 13, balance: [] }) }))).json()).chairCutoff;
+    expect(await call(64.5)).toBe(14);
+    expect(await call(64.5)).toBe(chairCutoff(64.5, "male"));
+    expect(await call(59.9)).toBeNull();
   });
   it("flags below-average stands, a failed tandem stand and any yes", () => {
     const r = score({ age: 72, sex: "female", answers: { ...no, worry: true }, chairStands: 8, balance: [10, 10, 6.2, null] });

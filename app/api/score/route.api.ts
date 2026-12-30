@@ -3,7 +3,7 @@ import { score, type Input } from "@/lib/steadi";
 export async function POST(req: Request) {
   let b: Partial<Input>;
   try { b = (await req.json()) ?? {}; } catch { return Response.json({ error: "Send JSON." }, { status: 400 }); }
-  const age = Math.round(Number(b.age));
+  const age = Math.floor(Number(b.age)); // whole years, as the CDC table counts them (64.5 is in the 60-64 row)
   if (!Number.isFinite(age) || age < 18 || age > 110) return Response.json({ error: "Enter an age between 18 and 110." }, { status: 400 });
   const yn = (v: unknown) => (v === true ? true : v === false ? false : null);
   const a = (b.answers ?? {}) as Record<string, unknown>;
