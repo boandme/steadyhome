@@ -9,7 +9,7 @@ import "@fontsource/atkinson-hyperlegible-mono/700.css";
 import "./globals.css";
 
 const TITLE = "SteadyHome: a 10-minute fall-risk check at home";
-const DESCRIPTION = "The CDC STEADI strength and balance checks, guided step by step at home, with a phone that counts and watches for steps, a printable summary for the doctor and progress over time.";
+const DESCRIPTION = "The CDC STEADI strength and balance checks, guided step by step at home, with an optional phone sensor that counts stands and watches for foot movement, a printable summary for the doctor and progress over time.";
 // absolute links for link previews (chat apps and email show the title, the description and a picture of the landing page)
 export const metadata: Metadata = {
   metadataBase: new URL("https://boandme.github.io/steadyhome/"),
