@@ -42,6 +42,7 @@ export default function Check() {
   const tugStart = useRef(0);
   const [result, setResult] = useState<Result | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [unsaved, setUnsaved] = useState(false);
   const timers = useRef<number[]>([]);
   const stopSensor = useRef<(() => void) | null>(null);
   const t0 = useRef(0);
@@ -179,9 +180,14 @@ export default function Check() {
       const r = await apiFetch("/api/score", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ age: Number(age), sex, answers, chairStands: finalCount === "" ? null : Number(finalCount), usedArms, balance: times, tug: tugSeconds }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error);
       setResult(j); setStep(5);
-      const hist = JSON.parse(localStorage.getItem("steadyhome.v1") ?? "[]");
-      hist.push({ at: new Date().toISOString(), age: Number(age), sex, answers, chairStands: finalCount === "" ? null : Number(finalCount), usedArms, balance: times, sway, tug: tugSeconds, flags: j.flags, cutoff: j.chairCutoff });
-      localStorage.setItem("steadyhome.v1", JSON.stringify(hist.slice(-100)));
+      // saving is separate: a browser that blocks storage (or a broken saved value) must not hide the summary or fail silently
+      try {
+        let hist: unknown[] = [];
+        try { const old = JSON.parse(localStorage.getItem("steadyhome.v1") ?? "[]"); if (Array.isArray(old)) hist = old; } catch { /* unreadable: start again */ }
+        hist.push({ at: new Date().toISOString(), age: Number(age), sex, answers, chairStands: finalCount === "" ? null : Number(finalCount), usedArms, balance: times, sway, tug: tugSeconds, flags: j.flags, cutoff: j.chairCutoff });
+        localStorage.setItem("steadyhome.v1", JSON.stringify(hist.slice(-100)));
+        setUnsaved(false);
+      } catch { setUnsaved(true); }
     } catch (e) { setErr((e as Error).message); }
   };
 
@@ -398,7 +404,7 @@ export default function Check() {
         </section>
       )}
 
-      {step === 5 && result && <Summary result={result} age={age} sex={sex} answers={answers} finalCount={finalCount} usedArms={usedArms} times={times} tug={tug} onRestart={reset} />}
+      {step === 5 && result && <Summary result={result} age={age} sex={sex} answers={answers} finalCount={finalCount} usedArms={usedArms} times={times} tug={tug} unsaved={unsaved} onRestart={reset} />}
       </div>
     </div>
   );
@@ -406,7 +412,7 @@ export default function Check() {
 
 type Row = { test: string; result: string; line: string; level: Finding["level"] };
 
-function Summary({ result, age, sex, answers, finalCount, usedArms, times, tug, onRestart }: { result: Result; age: string; sex: "female" | "male"; answers: Answers; finalCount: string; usedArms: boolean; times: (number | null)[]; tug: number | null; onRestart: () => void }) {
+function Summary({ result, age, sex, answers, finalCount, usedArms, times, tug, unsaved, onRestart }: { result: Result; age: string; sex: "female" | "male"; answers: Answers; finalCount: string; usedArms: boolean; times: (number | null)[]; tug: number | null; unsaved?: boolean; onRestart: () => void }) {
   const yes = KEY_QUESTIONS.filter((q) => answers[q.id]).map((q) => ({ fell: "fallen", unsteady: "unsteady", worry: "worried" }[q.id]));
   const stands = finalCount === "" ? null : usedArms ? 0 : Number(finalCount);
   let held = 0; while (held < 4 && times[held] !== null && (times[held] as number) >= 10) held++;
@@ -480,6 +486,7 @@ function Summary({ result, age, sex, answers, finalCount, usedArms, times, tug, 
         </div>
         <p className="mt-6 text-[16px] text-muted">A screening aid based on the CDC STEADI materials, not a diagnosis. Scores come from the helper&apos;s count and the timer.</p>
       </div>
+      {unsaved && <p className="no-print helper font-bold" role="status">This browser didn&apos;t let the page save the check, so My progress won&apos;t show it. Print the summary to keep it.</p>}
       <div className="no-print flex flex-wrap gap-3">
         <button className="btn btn-primary text-lg" onClick={() => window.print()}>Print for my doctor</button>
         <Link className="btn btn-plain" href="/plan">Plan a week of activity</Link>

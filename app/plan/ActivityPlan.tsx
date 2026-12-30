@@ -15,7 +15,7 @@ export default function ActivityPlan() {
   const [from, setFrom] = useState<string | null>(null);
   useEffect(() => {
     try {
-      const h = JSON.parse(localStorage.getItem("steadyhome.v1") ?? "[]") as SavedCheck[];
+      const v = JSON.parse(localStorage.getItem("steadyhome.v1") ?? "[]"); const h = (Array.isArray(v) ? v : []) as SavedCheck[];
       const last = h[h.length - 1];
       const l = last ? levelFromCheck(last) : null;
       if (last && l) { setLevel(l); setFrom(new Date(last.at).toLocaleDateString("en-US", { month: "long", day: "numeric" })); }

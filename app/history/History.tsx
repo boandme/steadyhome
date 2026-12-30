@@ -23,7 +23,7 @@ export default function History() {
     const fromLink = readSharedHash(window.location.hash);
     if (fromLink && fromLink !== "unreadable") { setShared(true); setH(fromLink); return; }
     if (fromLink === "unreadable") setBadLink(true);
-    try { setH(JSON.parse(localStorage.getItem("steadyhome.v1") ?? "[]")); } catch { setH([]); }
+    try { const v = JSON.parse(localStorage.getItem("steadyhome.v1") ?? "[]"); setH(Array.isArray(v) ? v : []); } catch { setH([]); }
   }, []);
   const copyLink = async () => {
     if (!h) return;
