@@ -63,6 +63,15 @@ describe("STEADI scoring", () => {
     expect(await call(64.5)).toBe(chairCutoff(64.5, "male"));
     expect(await call(59.9)).toBeNull();
   });
+  it("the scoring API counts full chair stands only, and ignores a yes/no where a number belongs", async () => {
+    const { POST } = await import("@/app/api/score/route.api");
+    const call = async (body: object) => (await (await POST(new Request("http://x/api/score", { method: "POST", body: JSON.stringify({ age: 70, sex: "female", answers: {}, balance: [], ...body }) }))).json());
+    const half = await call({ chairStands: 9.5 });
+    expect(half.input.chairStands).toBe(9);
+    expect(half.findings[0].text).toMatch(/^9 stands in 30 seconds/);
+    expect((await call({ chairStands: true })).input.chairStands).toBeNull();
+    expect((await call({ tug: true })).input.tug).toBeNull();
+  });
   it("flags below-average stands, a failed tandem stand and any yes", () => {
     const r = score({ age: 72, sex: "female", answers: { ...no, worry: true }, chairStands: 8, balance: [10, 10, 6.2, null] });
     expect(r.chairBelow).toBe(true); expect(r.tandemFail).toBe(true); expect(r.screenPositive).toBe(true); expect(r.flags).toBe(3);
