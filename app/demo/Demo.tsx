@@ -33,7 +33,7 @@ export default function Demo() {
   }, [rec]);
 
   useEffect(() => { fetch(`${BASE_PATH}/data/hapt-user16.json`).then((r) => r.json()).then(setRec); }, []);
-  // The whole recording, analysed once on load, is drawn faintly so the chart shows the result before anyone presses play.
+  // The whole recording, analyzed once on load, is drawn faintly so the chart shows the result before anyone presses play.
   const full = useMemo(() => {
     if (!rec) return null;
     const d = new TransitionDetector(rec.fs);
@@ -105,7 +105,7 @@ export default function Demo() {
           <path d={scores.map((v, i) => `${i ? "L" : "M"}${x(i * 5).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#1f4fa3" strokeWidth={2} />
           {events.map((e) => <g key={e}><circle cx={x(e)} cy={y(Math.min(5.6, scores[Math.floor(e / 5)] ?? 3))} r={8} fill="#1f4fa3" stroke="#fff" strokeWidth={2} /></g>)}
         </svg></div>
-        <p className="mt-2 text-[16px] text-muted">Shaded bands are the dataset&apos;s own labels (orange = a real stand or sit). Dashed grey line = the detector&apos;s score over the whole recording; press play to trace it live in blue. Open circles = where the detector fires over the whole recording; filled blue dots = detections as the playback reaches them.</p>
+        <p className="mt-2 text-[16px] text-muted">Shaded bands are the dataset&apos;s own labels (orange = a real stand or sit). Dashed gray line = the detector&apos;s score over the whole recording; press play to trace it live in blue. Open circles = where the detector fires over the whole recording; filled blue dots = detections as the playback reaches them.</p>
         {full && <p className="mt-3 text-[18px]"><strong>Result:</strong> the detector found {full.ev.filter((e) => trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} of the {trans.length} real transitions, with {full.ev.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} false alarms, in a volunteer it was never tuned on. During a real check, the helper&apos;s count still goes on the sheet; the phone is a second opinion.</p>}
         <table className="mt-4 w-full max-w-md text-left">
           <caption className="sr-only">Detector tally</caption>
@@ -115,7 +115,7 @@ export default function Demo() {
             <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">False alarms so far in the playback</th><td className="num py-2 text-right text-2xl font-bold">{events.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length}</td></tr>
           </tbody>
         </table>
-        <div className="no-print mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-plain" onClick={checkServer}>Analyse the whole recording at once</button><p className="text-[15px]" role="status">{server}</p></div>
+        <div className="no-print mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-plain" onClick={checkServer}>Analyze the whole recording at once</button><p className="text-[15px]" role="status">{server}</p></div>
         <p className="mt-3 text-[15px] text-muted">{rec.source}. Reyes-Ortiz J, Anguita D, Oneto L, Parra X (2015), Smartphone-Based Recognition of Human Activities and Postural Transitions, UCI Machine Learning Repository, doi:10.24432/C54G7M.</p>
       </div>
     </div>

@@ -9,7 +9,7 @@ against its CDC line, with the questions to bring and what to do at home) a prog
 splits what the person does from what the helper does. A phone held against the chest or worn at the waist can count stands and watch for steps; its detector is
 validated on a public research dataset.
 
-Who it is for: older adults doing the check at home with a family member or carer, and the physical therapists
+Who it is for: older adults doing the check at home with a family member or caregiver, and the physical therapists
 and fall-prevention programs who want checks repeated between visits.
 
 ![The summary sheet for the doctor](docs/screenshots/05-summary.png)
