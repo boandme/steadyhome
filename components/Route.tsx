@@ -34,6 +34,26 @@ function Obj({ i }: { i: number }) {
   }
 }
 
+/** A station of the room drawn small on its strip of wall, for the list of parts in words. */
+const MORE: Record<string, React.ReactNode> = {
+  progress: (<g><rect x="8" y="8" width="32" height="32" fill="#fff" stroke={INK} strokeWidth="2" /><rect x="8" y="8" width="32" height="8" fill={INK} />
+    {[0, 1, 2].map((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={12 + c * 9} y={20 + r * 6.5} width="6" height="4" fill={r === 1 && c === 1 ? "#f2c230" : "#c9cfcf"} />))}</g>),
+  sensor: (<g><rect x="2" y="36" width="44" height="6" fill="#f7f3ea" stroke={INK} strokeWidth="1.5" /><rect x="17" y="8" width="14" height="28" rx="2.5" fill={INK} /><rect x="19" y="11" width="10" height="21" fill="#7fb7bd" /></g>),
+  accuracy: (<g><rect x="5" y="8" width="38" height="30" fill="#fff" stroke={INK} strokeWidth="3" /><polyline points="10,32 18,25 25,28 32,18 38,14" fill="none" stroke="#0e4a50" strokeWidth="2.5" /></g>),
+  checklist: (<g><rect x="11" y="6" width="26" height="38" fill="#8a5a35" stroke={INK} strokeWidth="1.5" /><rect x="14" y="11" width="20" height="30" fill="#fff" /><rect x="19" y="3" width="10" height="6" fill={INK} />
+    {[17, 23, 29, 35].map((y) => <line key={y} x1="17" x2="31" y1={y} y2={y} stroke={INK} strokeWidth="1.8" />)}</g>),
+};
+const PART_OF: Record<string, number> = { questions: 1, chair: 2, balance: 3, walk: 4, fridge: 5 };
+export function StationIcon({ id, className = "h-12 w-12" }: { id: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" className={`shrink-0 ${className}`} aria-hidden="true">
+      <rect x="0" y="0" width="48" height="48" fill={WALL} />
+      {id in PART_OF ? <Obj i={PART_OF[id]} /> : MORE[id]}
+      <rect x="0" y="45" width="48" height="3" fill="#f2c230" />
+    </svg>
+  );
+}
+
 export function Route({ steps, current }: { steps: string[]; current: number }) {
   return (
     <div className="relative">

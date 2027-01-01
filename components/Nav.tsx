@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/Logo";
+import { StationIcon } from "@/components/Route";
 import { STATIONS, stationForPath } from "@/lib/stations";
 
 /** Inner pages: a strip of the room's wall with the way back to the room and where you are in the house. */
@@ -31,8 +32,9 @@ export function AllParts({ heading = "All parts of the check", hideOnHome = fals
       <ul className="mt-2 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
         {STATIONS.map((s) => (
           <li key={s.id} className="border-b-2 border-rule">
-            <Link href={s.href} aria-current={path.replace(/\/$/, "") + "/" === s.href ? "page" : undefined} className="flex min-h-12 flex-col justify-center py-2 underline-offset-4 hover:underline">
-              <span className="font-bold">{s.name}</span><span className="text-[17px] text-muted">{s.object} · {s.about}</span>
+            <Link href={s.href} aria-current={path.replace(/\/$/, "") + "/" === s.href ? "page" : undefined} className="flex min-h-12 items-center gap-4 py-3 underline-offset-4 hover:underline">
+              <StationIcon id={s.id} />
+              <span className="flex min-w-0 flex-col"><span className="font-bold">{s.name}</span><span className="text-[17px] text-muted">{s.object} · {s.about}</span></span>
             </Link>
           </li>
         ))}
