@@ -96,14 +96,37 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-8 px-4 py-12 lg:grid-cols-2 lg:gap-12">
-        <div>
-          <h2 className="text-3xl font-bold">Why do it</h2>
-          <p className="mt-4">More than one in four people aged 65 and older fall each year, fewer than half tell their doctor, and falls lead to about 4.5 million emergency department visits a year among older people (CDC). The checks take minutes but mostly happen in clinics, if at all.</p>
-        </div>
-        <div>
-          <h2 className="text-3xl font-bold">What the phone does</h2>
-          <p className="mt-4">Held against the chest or worn at the waist, it counts stands and watches for a step. On research volunteers it was never tuned on, it found <strong className="num">{(v.test.recall * 100).toFixed(0)}%</strong> of real sit-to-stand and stand-to-sit movements. The helper&apos;s count is still the score. <Link href="/accuracy" className="font-bold text-act underline hover:decoration-2">How accurate is it?</Link></p>
+      {/* the back wall again: a notice pinned up (why) and the phone on the counter (what it does) */}
+      <section className="bg-wall text-white" aria-label="Why do it, and what the phone does">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-2 lg:gap-12">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+            <svg viewBox="0 0 150 110" role="img" aria-label="Four people, one of them marked in yellow: more than one in four older people fall each year" className="h-auto w-44 shrink-0">
+              <rect x="2" y="2" width="146" height="106" fill="#fff" stroke="#12181b" strokeWidth="3" />
+              {[0, 1, 2, 3].map((k) => (
+                <g key={k} transform={`translate(${22 + k * 32} 24)`}>
+                  {k === 3 && <rect x="-14" y="-10" width="28" height="76" fill="#f2c230" />}
+                  <circle cx="0" cy="4" r="8" fill="#f3c9a3" stroke="#12181b" strokeWidth="2" />
+                  <rect x="-8" y="14" width="16" height="26" fill={k === 3 ? "#12181b" : "#0e4a50"} />
+                  <rect x="-7" y="40" width="5" height="22" fill="#12181b" /><rect x="2" y="40" width="5" height="22" fill="#12181b" />
+                </g>
+              ))}
+            </svg>
+            <div className="min-w-0">
+              <h2 className="text-3xl font-bold">Why do it</h2>
+              <p className="mt-4">More than one in four people aged 65 and older fall each year, fewer than half tell their doctor, and falls lead to about 4.5 million emergency department visits a year among older people (CDC). The checks take minutes but mostly happen in clinics, if at all.</p>
+            </div>
+          </div>
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+            <svg viewBox="0 0 150 110" role="img" aria-label="A phone standing on the kitchen counter" className="h-auto w-44 shrink-0">
+              <rect x="0" y="84" width="150" height="14" fill="#f7f3ea" stroke="#12181b" strokeWidth="3" /><rect x="6" y="98" width="138" height="12" fill="#d9d2c3" stroke="#12181b" strokeWidth="2" />
+              <rect x="49" y="10" width="52" height="74" rx="6" fill="#12181b" /><rect x="54" y="18" width="42" height="56" fill="#7fb7bd" />
+              <text x="75" y="51" textAnchor="middle" fontSize="13" fontWeight="700" fill="#12181b">{(v.test.recall * 100).toFixed(0)}%</text>
+            </svg>
+            <div className="min-w-0">
+              <h2 className="text-3xl font-bold">What the phone does</h2>
+              <p className="mt-4">Held against the chest or worn at the waist, it counts stands and watches for a step. On research volunteers it was never tuned on, it found <strong className="num">{(v.test.recall * 100).toFixed(0)}%</strong> of real sit-to-stand and stand-to-sit movements. The helper&apos;s count is still the score. <Link href="/accuracy" className="inline-block min-h-11 py-2 font-bold text-white underline decoration-tape decoration-[3px] hover:decoration-[5px]">How accurate is it?</Link></p>
+            </div>
+          </div>
         </div>
       </section>
     </div>
