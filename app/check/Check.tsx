@@ -1,4 +1,5 @@
 "use client";
+import { Route } from "@/components/Route";
 import { apiFetch, BASE_PATH } from "@/lib/api-client";
 import { recheckDate, recheckIcs } from "@/lib/reminder";
 import { useEffect, useRef, useState } from "react";
@@ -230,14 +231,7 @@ export default function Check() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
           {step > 0 && step < 5 && !running && <button type="button" className="btn btn-plain min-w-28" onClick={back}>Back</button>}
           <p className="font-bold">Part {step + 1} of {STEPS.length}: {STEPS[step]}<span className="font-normal text-muted"> · {ROOMS[step]}</span></p>
-          <ol className="ml-auto hidden items-center gap-1 md:flex" aria-label="Parts of the check">
-            {STEPS.map((s, i) => (
-              <li key={s} aria-current={i === step ? "step" : undefined} className={`flex min-h-10 items-center gap-1 border-2 px-2 text-[16px] ${i === step ? "tape font-bold" : i < step ? "border-ink" : "border-rule text-muted"}`}>
-                {i < step && <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-8" fill="none" stroke="#12181b" strokeWidth="2.5" /></svg>}
-                <span>{s}</span><span className="sr-only">{i < step ? "(done)" : i === step ? "(current)" : ""}</span>
-              </li>
-            ))}
-          </ol>
+          <div className="w-full pb-1"><Route steps={STEPS} current={step} /></div>
         </div>
       </nav>
 
