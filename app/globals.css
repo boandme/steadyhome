@@ -85,6 +85,13 @@ body { font-family: var(--font-sans); line-height: 1.5; font-size: 1.125rem; }
 .tape { background: var(--color-tape); color: var(--color-ink); border: 2px solid var(--color-ink); }
 }
 
+/* the chair-stand picture: sitting, then standing, about one stand every 2.5 seconds */
+@keyframes sit { 0%, 45% { opacity: 1; } 50%, 95% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes stand { 0%, 45% { opacity: 0; } 50%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.pose-sit { animation: sit 2.5s steps(1, end) infinite; }
+.pose-stand { animation: stand 2.5s steps(1, end) infinite; }
+@media (prefers-reduced-motion: reduce) { .pose-sit, .pose-stand { animation: none; } .pose-stand { opacity: 0; } }
+
 @media print {
   header, footer, button, .no-print { display: none !important; }
   html { background: #fff; font-size: 10.5pt; }

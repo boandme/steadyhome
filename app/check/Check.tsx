@@ -7,11 +7,18 @@ import { BALANCE_STAGES, KEY_QUESTIONS, TUG_LINE, chairCutoff, nextSteps, type A
 import { TransitionDetector, BalanceMonitor } from "@/lib/detector";
 import { motionSupported, requestMotion, listenMotion, say, beep } from "@/lib/motion";
 import { Feet } from "@/components/Feet";
+import { ChairStandFigure, DoorNote, HelperFigure, Hallway } from "@/components/Figure";
+import { partFromQuery } from "@/lib/stations";
 
 /** A Timed Up and Go under 4 seconds is not humanly possible (3 m out, a turn, 3 m back, sitting): a mis-tap. */
 const TUG_TOO_FAST = 4;
 type Result = { findings: Finding[]; summary: string; flags: number; chairCutoff: number | null; chairBelow: boolean | null; tandemFail: boolean | null; tugSlow: boolean | null; screenPositive: boolean };
 const STEPS = ["Before you start", "Three questions", "Chair stand", "Balance", "Walking test", "Summary for the doctor"];
+
+/** The helper's part of a card: always at the bottom, in the helper's own colour. */
+function Helper({ children }: { children: React.ReactNode }) {
+  return <div className="card-helper"><span className="who">Helper</span>{children}</div>;
+}
 
 export default function Check() {
   const [step, setStep] = useState(0);
@@ -196,215 +203,242 @@ export default function Check() {
   const stageDone = times[stage] !== null;
   const stoppedEarly = stageDone && (times[stage] as number) < 10;
 
-  const reset = () => { setStep(0); setPhase("ready"); setStage(0); setTimes([null, null, null, null]); setBalPhase("ready"); setTug(null); setTugPhase("ready"); setResult(null); };
+  const reset = () => { setQ(0); setStep(0); setPhase("ready"); setStage(0); setTimes([null, null, null, null]); setBalPhase("ready"); setTug(null); setTugPhase("ready"); setResult(null); };
+
+  const goal = useRef<number | null>(null);
+  // a station in the room opens the check at its part (after "Before you start", which every check needs)
+  useEffect(() => { goal.current = partFromQuery(new URLSearchParams(window.location.search).get("part")); }, []);
+  const afterStart = () => { const g = goal.current; goal.current = null; setStep(g ?? 1); };
+  const [q, setQ] = useState(0);
+  const answer = (id: keyof Answers, v: boolean) => {
+    setAnswers((a) => ({ ...a, [id]: v }));
+    if (q < KEY_QUESTIONS.length - 1) { setQ(q + 1); window.setTimeout(() => document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true }), 0); }
+    else setStep(2);
+  };
+  const back = () => {
+    if (step === 1 && q > 0) { setQ(q - 1); return; }
+    if (step === 3 && stage > 0 && balPhase !== "run") { setStage(stage - 1); setBalPhase("ready"); return; }
+    if (step > 0) { if (step === 2) setQ(KEY_QUESTIONS.length - 1); setStep(step - 1); }
+  };
+  const ROOMS = ["Chair, with the helper", "Door note", "Chair", "Counter", "Hallway", "Fridge door"];
+  const card = "card mx-auto max-w-2xl";
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[220px_1fr]">
-      <nav aria-label="Steps of the check" className="no-print">
-        <p className="font-bold lg:hidden">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
-        <div className="mt-2 h-2 bg-rule lg:hidden" aria-hidden="true"><div className="h-2 bg-act" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
-        <ol className="hidden border-t-2 border-ink lg:block">
-          {STEPS.map((s, i) => (
-            <li key={s} aria-current={i === step ? "step" : undefined} className={`flex items-center gap-3 border-b-2 border-rule py-3 ${i === step ? "font-bold" : i > step ? "text-muted" : ""}`}>
-              <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" className="shrink-0">
-                <rect x="1" y="1" width="20" height="20" fill={i === step ? "#1f4fa3" : "#fff"} stroke={i <= step ? "#15171a" : "#6b7480"} strokeWidth="2" />
-                {i < step && <path d="M5 11.5l4 4 8-9" fill="none" stroke="#15171a" strokeWidth="2.5" />}
-              </svg>
-              <span>{s}</span>
-              <span className="sr-only">{i < step ? "(done)" : i === step ? "(current)" : ""}</span>
-            </li>
-          ))}
-        </ol>
+    <div className="pb-12">
+      {/* where you are in the house, and the way back */}
+      <nav aria-label="Where you are in the check" className="no-print border-b-[3px] border-ink bg-sheet">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
+          {step > 0 && step < 5 && !running && <button type="button" className="btn btn-plain min-w-28" onClick={back}>Back</button>}
+          <p className="font-bold">Part {step + 1} of {STEPS.length}: {STEPS[step]}<span className="font-normal text-muted"> · {ROOMS[step]}</span></p>
+          <ol className="ml-auto hidden items-center gap-1 md:flex" aria-label="Parts of the check">
+            {STEPS.map((s, i) => (
+              <li key={s} aria-current={i === step ? "step" : undefined} className={`flex min-h-10 items-center gap-1 border-2 px-2 text-[16px] ${i === step ? "tape font-bold" : i < step ? "border-ink" : "border-rule text-muted"}`}>
+                {i < step && <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-8" fill="none" stroke="#12181b" strokeWidth="2.5" /></svg>}
+                <span>{s}</span><span className="sr-only">{i < step ? "(done)" : i === step ? "(current)" : ""}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </nav>
 
-      <div className="min-w-0 max-w-3xl">
-      {interrupted && !running && <p className="helper mb-4 font-bold" role="status">The test stopped because the screen locked or the page was left. Nothing from it was saved: start that test again.</p>}
+      <div className="px-4 pt-6">
+      {interrupted && !running && <p className="helper mx-auto mb-4 max-w-2xl font-bold" role="status">The test stopped because the screen locked or the page was left. Nothing from it was saved: start that test again.</p>}
       {step === 0 && (
-        <section className="sheet space-y-6 p-4 sm:p-8">
-          <h1 className="text-3xl font-bold sm:text-4xl">Before you start</h1>
-          <p>The check takes about 10 minutes: three questions, a 30-second chair stand and four balance positions. You need a sturdy chair without arms, pushed against a wall, and a helper.</p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="font-bold">Age<input className="field num" type="number" inputMode="numeric" min={18} max={110} value={age} onChange={(e) => setAge(e.target.value)} /></label>
-            <label className="font-bold">Sex (for the CDC score table)<select className="field" value={sexPick} onChange={(e) => setSex(e.target.value as "female" | "male")}><option value="" disabled>Choose</option><option value="female">Female</option><option value="male">Male</option></select></label>
-          </div>
-          <div className="helper">
-            <span className="who">Helper</span>
-            <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-6 w-6 shrink-0 accent-[#a84300]" checked={helper} onChange={(e) => setHelper(e.target.checked)} /><span><strong>I will stand right next to them</strong> during the chair stand and balance tests, ready to steady them. (CDC asks the tester to stand next to the person for safety.)</span></label>
-          </div>
-          <div className="you">
-            <span className="who">Optional: let the phone help</span>
-            <p>Hold the phone flat against your chest under your crossed arms, or put it in a front pocket or waistband. It counts stands and watches for foot movement. The helper&apos;s count is the one that goes on the sheet.</p>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button className="btn btn-plain" onClick={enableSensor} disabled={sensor === "on"}>{sensor === "on" ? "Phone sensor on" : "Turn on the phone sensor"}</button>
-              <span role="status" className="text-flag">{sensor === "unavailable" ? "No motion sensor here (common on computers). The helper can count instead." : sensor === "denied" ? "Motion access was not allowed. To use the sensor, reload the page and choose Allow. The helper can count instead." : ""}</span>
+        <section className={card}>
+          <div className="space-y-5 p-5 sm:p-8">
+            <HelperFigure />
+            <h1 className="text-2xl font-bold sm:text-3xl">Before you start</h1>
+            <p className="text-2xl">Put a sturdy chair without arms against a wall.</p>
+            <p>The check takes about 10 minutes: three questions, a 30-second chair stand and four balance positions.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="font-bold">Age<input className="field num" type="number" inputMode="numeric" min={18} max={110} value={age} onChange={(e) => setAge(e.target.value)} /></label>
+              <label className="font-bold">Sex (for the CDC score table)<select className="field" value={sexPick} onChange={(e) => setSex(e.target.value as "female" | "male")}><option value="" disabled>Choose</option><option value="female">Female</option><option value="male">Male</option></select></label>
             </div>
+            <details className="border-2 border-rule p-4">
+              <summary className="cursor-pointer font-bold hover:underline">Optional: let the phone help</summary>
+              <p className="mt-2">Hold the phone flat against your chest under your crossed arms, or put it in a front pocket or waistband. It counts stands and watches for foot movement. The helper&apos;s count is the one that goes on the sheet.</p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <button className="btn btn-plain" onClick={enableSensor} disabled={sensor === "on"}>{sensor === "on" ? "Phone sensor on" : "Turn on the phone sensor"}</button>
+                <span role="status" className="text-flag">{sensor === "unavailable" ? "No motion sensor here (common on computers). The helper can count instead." : sensor === "denied" ? "Motion access was not allowed. To use the sensor, reload the page and choose Allow. The helper can count instead." : ""}</span>
+              </div>
+            </details>
+            <button className="btn btn-primary min-h-16 w-full text-xl" disabled={!helper || !ageOk || !sexPick} onClick={afterStart}>{goal.current ? `Next: ${STEPS[goal.current].toLowerCase()}` : "Next: three questions"}</button>
+            {!helper && ageOk && sexPick && <p className="text-muted">Tick the helper box below to go on. No helper today? <Link href="/checklist" className="font-bold text-act underline hover:decoration-2">Answer the 12-question checklist</Link> on your own instead.</p>}
+            {(age === "" || (ageOk && !sexPick)) && <p className="text-muted">Enter the age and sex of the person doing the check: the CDC chair-stand line depends on both.</p>}
+            {age !== "" && !ageOk && <p className="text-flag">Enter an age between 18 and 110.</p>}
           </div>
-          <button className="btn btn-primary w-full text-lg" disabled={!helper || !ageOk || !sexPick} onClick={() => setStep(1)}>Next: three questions</button>
-          {!helper && ageOk && sexPick && <p className="text-muted">Tick the helper box to go on. No helper today? <Link href="/checklist" className="font-bold text-act underline hover:decoration-2">Answer the 12-question checklist</Link> on your own instead.</p>}
-          {(age === "" || (ageOk && !sexPick)) && <p className="text-muted">Enter the age and sex of the person doing the check: the CDC chair-stand line depends on both.</p>}
-          {age !== "" && !ageOk && <p className="text-flag">Enter an age between 18 and 110.</p>}
+          <Helper>
+            <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-7 w-7 shrink-0 accent-[#ffffff]" checked={helper} onChange={(e) => setHelper(e.target.checked)} /><span><strong>I will stand right next to them</strong> during the chair stand and balance tests, ready to steady them. (CDC asks the tester to stand next to the person for safety.)</span></label>
+          </Helper>
         </section>
       )}
 
-      {step === 1 && (
-        <section className="sheet space-y-6 p-4 sm:p-8">
-          <h1 className="text-3xl font-bold sm:text-4xl">Three questions</h1>
-          <p>The questions CDC asks doctors to ask every older adult once a year. Answer for the past 12 months.</p>
-          {KEY_QUESTIONS.map((q, n) => (
-            <fieldset key={q.id} className="border-t-2 border-rule pt-4">
-              <legend className="float-left w-full text-xl font-bold"><span className="num mr-2 text-muted">{n + 1}.</span>{q.text}</legend>
-              <div className="clear-both grid grid-cols-2 gap-3 pt-3">
+      {step === 1 && (() => {
+        const k = KEY_QUESTIONS[q];
+        return (
+          <section className={card}>
+            <div className="space-y-5 p-5 sm:p-8">
+              <DoorNote />
+              <h1 className="text-2xl font-bold sm:text-3xl">Question <span className="num">{q + 1}</span> of 3</h1>
+              <p className="text-3xl font-bold leading-snug">{k.text}</p>
+              <p className="text-muted">Answer for the past 12 months. These are the questions CDC asks doctors to ask every older adult once a year.</p>
+              <div className="grid gap-3">
                 {[true, false].map((v) => (
-                  <button key={String(v)} aria-pressed={answers[q.id] === v} onClick={() => setAnswers((a) => ({ ...a, [q.id]: v }))} className="btn btn-pick">{v ? "Yes" : "No"}</button>
+                  <button key={String(v)} aria-pressed={answers[k.id] === v} onClick={() => answer(k.id, v)} className="btn btn-pick min-h-16 w-full text-2xl">{v ? "Yes" : "No"}</button>
                 ))}
               </div>
-            </fieldset>
-          ))}
-          <div className="flex gap-3"><button className="btn btn-plain" onClick={() => setStep(0)}>Back</button><button className="btn btn-primary flex-1 text-lg" disabled={Object.values(answers).some((v) => v === null)} onClick={() => setStep(2)}>Next: chair stand</button></div>
-        </section>
-      )}
+            </div>
+            <Helper><p>Read the question out if that helps, and let them answer in their own words.</p></Helper>
+          </section>
+        );
+      })()}
 
       {step === 2 && (
-        <section className="sheet space-y-6 p-4 sm:p-8">
-          <h1 className="text-3xl font-bold sm:text-4xl">30-second chair stand</h1>
+        <>
           {phase === "ready" && (
-            <>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="you">
-                  <span className="who">You do</span>
-                  <ol className="list-decimal space-y-1 pl-6">
-                    <li>Sit in the middle of the chair, feet flat on the floor.</li>
-                    <li>Cross your arms at the wrists, hands on the opposite shoulders.</li>
-                    <li>On &ldquo;Go&rdquo;, stand all the way up, then sit back down. Keep going until &ldquo;Stop&rdquo;.</li>
-                  </ol>
-                </div>
-                <div className="helper">
-                  <span className="who">Helper does</span>
-                  <ul className="list-disc space-y-1 pl-6">
-                    <li>Stand next to the chair.</li>
-                    <li>Tap the big button (or press the space bar) each time they come to a full stand.</li>
-                    <li>If they need their arms to stand, stop. The score is 0.</li>
-                  </ul>
-                </div>
+            <section className={card}>
+              <div className="space-y-5 p-5 sm:p-8">
+                <ChairStandFigure />
+                <h1 className="text-2xl font-bold sm:text-3xl">30-second chair stand</h1>
+                <p className="text-2xl">Arms crossed, stand up fully and sit down, until &ldquo;Stop&rdquo;.</p>
+                <button className="btn btn-primary min-h-16 w-full text-xl" onClick={startChair}>Start: 3, 2, 1, Go</button>
+                <ol className="list-decimal space-y-1 pl-6 text-[19px]">
+                  <li>Sit in the middle of the chair, feet flat on the floor.</li>
+                  <li>Cross your arms at the wrists, hands on the opposite shoulders.</li>
+                  <li>On &ldquo;Go&rdquo;, stand all the way up, then sit back down. Keep going until &ldquo;Stop&rdquo;.</li>
+                </ol>
+                <button className="btn btn-plain" onClick={() => setStep(3)}>Skip this test</button>
               </div>
-              <button className="btn btn-primary w-full text-lg" onClick={startChair}>Start: 3, 2, 1, Go</button>
-              <button className="btn btn-plain" onClick={() => setStep(3)}>Skip this test</button>
-            </>
+              <Helper>
+                <ul className="list-disc space-y-1 pl-6">
+                  <li>Stand next to the chair.</li>
+                  <li>Tap the big button (or press the space bar) each time they come to a full stand.</li>
+                  <li>If they need their arms to stand, stop. The score is 0.</li>
+                </ul>
+              </Helper>
+            </section>
           )}
           {(phase === "count" || phase === "run") && (
-            <div className="text-center">
-              <p id="chair-count" tabIndex={-1} className="num text-6xl font-bold focus:outline-none" aria-live="off">{phase === "count" ? "Get ready" : <>{Math.ceil(left)} s<span className="ml-3 align-middle text-2xl font-normal text-muted">left</span></>}</p>
-              <div className="mx-auto mt-3 h-3 max-w-sm bg-rule" aria-hidden="true"><div className="h-3 bg-ink" style={{ width: `${(left / 30) * 100}%` }} /></div>
-              <p className="mt-6 font-bold text-helper">Helper: tap each full stand</p>
-              <button id="chair-tap" onClick={tap} disabled={phase !== "run"} className="mx-auto mt-2 flex h-52 w-52 flex-col items-center justify-center border-4 border-helper bg-helper text-white hover:bg-[#8a3700] disabled:opacity-50">
-                <span className="sr-only">Tap for each full stand: </span><span className="num text-7xl font-bold">{taps}</span><span className="text-lg">stands</span>
+            /* while it runs, the timer is the whole screen and the helper's tap button is its lower half */
+            <section className="fixed inset-0 z-50 flex flex-col bg-wall text-white" aria-label="Chair stand running">
+              <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
+                <h1 className="sr-only">30-second chair stand</h1>
+                <p id="chair-count" tabIndex={-1} className="num text-[min(30vw,220px)] font-bold leading-none focus:outline-none" aria-live="off">{phase === "count" ? <span className="text-[min(14vw,110px)]">Get ready</span> : <>{Math.ceil(left)}<span className="ml-3 align-middle text-3xl font-normal">seconds left</span></>}</p>
+                <div className="mt-6 h-4 w-full max-w-xl bg-wall-dark" aria-hidden="true"><div className="h-4 bg-tape" style={{ width: `${(left / 30) * 100}%` }} /></div>
+                {sensor === "on" && <p className="mt-4 text-xl">Phone count: <strong className="num">{phoneStands}</strong></p>}
+              </div>
+              <button id="chair-tap" onClick={tap} disabled={phase !== "run"} className="flex h-[44svh] w-full flex-col items-center justify-center border-t-4 border-ink bg-helper text-white hover:underline disabled:opacity-60">
+                <span className="text-2xl font-bold">Helper: tap each full stand</span>
+                <span className="sr-only">Tap for each full stand: </span><span className="num text-[min(24vw,160px)] font-bold leading-none">{taps}</span><span className="text-2xl">stands</span>
               </button>
-              {sensor === "on" && <p className="mt-4 text-lg text-muted">Phone count: <strong className="num text-ink">{phoneStands}</strong></p>}
-            </div>
+            </section>
           )}
           {phase === "done" && (
-            <div className="space-y-4">
-              <p id="chair-done" className="text-xl focus:outline-none" tabIndex={-1}>Helper count: <strong className="num">{taps}</strong>{sensor === "on" && <> · phone count: <strong className="num">{phoneStands}</strong></>}</p>
-              {sensor === "on" && taps > 0 && Math.abs(taps - phoneStands) >= 2 && <p className="helper">The counts differ. Trust the helper; the phone can miss quick stands.</p>}
-              <label className="block font-bold">Number of full stands in 30 seconds<span className="block font-normal text-muted">Change it if a tap was missed or doubled.</span><input className="field num mt-2 block max-w-40" type="number" min={0} max={60} value={finalCount} onChange={(e) => setFinalCount(e.target.value)} /></label>
-              {!countOk && <p className="text-flag" role="alert">Enter a whole number of stands from 0 to 60.</p>}
-              <label className="flex min-h-12 items-center gap-3"><input type="checkbox" className="h-6 w-6 accent-[#1f4fa3]" checked={usedArms} onChange={(e) => setUsedArms(e.target.checked)} />Needed arms to stand up</label>
-              <div className="flex gap-3"><button className="btn btn-plain" onClick={() => setPhase("ready")}>Redo</button><button className="btn btn-primary flex-1 text-lg" disabled={!countOk} onClick={() => setStep(3)}>Next: balance</button></div>
-            </div>
+            <section className={card}>
+              <div className="space-y-4 p-5 sm:p-8">
+                <h1 className="text-2xl font-bold sm:text-3xl">30-second chair stand</h1>
+                <p id="chair-done" className="text-3xl focus:outline-none" tabIndex={-1}>Helper count: <strong className="num">{taps}</strong>{sensor === "on" && <> · phone count: <strong className="num">{phoneStands}</strong></>}</p>
+                {sensor === "on" && taps > 0 && Math.abs(taps - phoneStands) >= 2 && <p className="helper">The counts differ. Trust the helper; the phone can miss quick stands.</p>}
+                <label className="block font-bold">Number of full stands in 30 seconds<span className="block font-normal text-muted">Change it if a tap was missed or doubled.</span><input className="field num mt-2 block max-w-40 text-2xl" type="number" min={0} max={60} value={finalCount} onChange={(e) => setFinalCount(e.target.value)} /></label>
+                {!countOk && <p className="text-flag" role="alert">Enter a whole number of stands from 0 to 60.</p>}
+                <label className="flex min-h-12 items-center gap-3"><input type="checkbox" className="h-7 w-7 accent-[#0e4a50]" checked={usedArms} onChange={(e) => setUsedArms(e.target.checked)} />Needed arms to stand up</label>
+                <button className="btn btn-primary min-h-16 w-full text-xl" disabled={!countOk} onClick={() => setStep(3)}>Next: balance</button>
+                <button className="btn btn-plain" onClick={() => setPhase("ready")}>Redo</button>
+              </div>
+            </section>
           )}
-        </section>
+        </>
       )}
 
       {step === 3 && (
-        <section className="sheet space-y-6 p-4 sm:p-8">
-          <h1 className="text-3xl font-bold sm:text-4xl">Balance: position <span className="num">{stage + 1}</span> of 4</h1>
-          {balPhase === "run" && <p className="text-xl font-bold">{BALANCE_STAGES[stage].name}: hold still. Helper, stay close.</p>}
-          {/* While the clock runs, the instructions step aside so the timer and the red button fit on a phone screen. */}
-          <div className={`flex flex-col items-start gap-6 sm:flex-row ${balPhase === "run" ? "hidden" : ""}`}>
-            <Feet stage={stage} />
-            <div className="space-y-4">
-              <div className="you">
-                <span className="who">You do: {BALANCE_STAGES[stage].name.toLowerCase()}</span>
-                <p>{BALANCE_STAGES[stage].how} Hold for 10 seconds. You can hold your arms out or move your body, but don&apos;t move your feet. Eyes open, no cane or walker.</p>
+        <>
+          {balPhase !== "run" && (
+            <section className={card}>
+              <div className="space-y-5 p-5 sm:p-8">
+                <div className="flex justify-center"><Feet stage={stage} large /></div>
+                <h1 className="text-2xl font-bold sm:text-3xl">Balance: position <span className="num">{stage + 1}</span> of 4, {BALANCE_STAGES[stage].name.toLowerCase()}</h1>
+                {balPhase === "ready" && <>
+                  <p className="text-2xl">Hold this position for 10 seconds without moving your feet.</p>
+                  <button id="bal-start" className="btn btn-primary min-h-16 w-full text-xl" onClick={startStage}>Steady? Start 10 seconds</button>
+                  <p className="text-[19px]">{BALANCE_STAGES[stage].how} You can hold your arms out or move your body, but don&apos;t move your feet. Eyes open, no cane or walker.</p>
+                </>}
+                {balPhase === "stopped" && (
+                  <div className="space-y-4">
+                    <p id="bal-held" className="text-3xl focus:outline-none" tabIndex={-1}>Held <strong><span className="num">{times[stage]?.toFixed(1)}</span> s</strong>{sway[stage] !== null && <span className="text-xl text-muted"> · movement level <span className="num">{sway[stage]}</span> mg</span>}</p>
+                    {stoppedEarly ? <p className="you">Under 10 seconds, so the test stops here, as the CDC protocol says.</p> : stage < 3 ? <p className="text-xl">Well held. On to the next position.</p> : <p className="text-xl">All four positions done.</p>}
+                    {!stoppedEarly && stage < 3 ? <button className="btn btn-primary min-h-16 w-full text-xl" onClick={() => { setStage(stage + 1); setBalPhase("ready"); }}>Next position</button>
+                      : <button className="btn btn-primary min-h-16 w-full text-xl" onClick={() => setStep(4)}>Next: walking test</button>}
+                    <button className="btn btn-plain" onClick={() => { setTimes((t) => t.map((x, i) => (i === stage ? null : x))); setBalPhase("ready"); }}>Redo</button>
+                  </div>
+                )}
+                {err && <p className="bg-flag-soft p-3 text-flag" role="alert">{err}</p>}
               </div>
-              <div className="helper">
-                <span className="who">Helper does</span>
-                <p>Hold their arm while they get into position, let go when they&apos;re steady, and stay ready to help. Press the red button if their feet move or they grab for support.</p>
-              </div>
-            </div>
-          </div>
-          {balPhase === "ready" && <button id="bal-start" className="btn btn-primary w-full text-lg" onClick={startStage}>Steady? Start 10 seconds</button>}
+              {balPhase === "ready" && <Helper><p>Hold their arm while they get into position, let go when they&apos;re steady, and stay ready to help. Press the red button if their feet move or they grab for support.</p></Helper>}
+            </section>
+          )}
           {balPhase === "run" && (
-            <div className="text-center">
-              <p className="text-6xl font-bold" aria-live="off"><span className="num">{balLeft.toFixed(1)}</span> s<span className="ml-3 align-middle text-2xl font-normal text-muted">left</span></p>
-              <div className="mx-auto mt-3 h-3 max-w-sm bg-rule" aria-hidden="true"><div className="h-3 bg-ink" style={{ width: `${(balLeft / 10) * 100}%` }} /></div>
-              {moveFlag && <p className="helper mt-4">The phone felt a big movement. Did the feet move?</p>}
-              <button id="bal-moved" className="btn mt-6 w-full bg-flag text-lg text-white hover:bg-[#7a1515] hover:underline" onClick={feetMoved}>Feet moved or needed support</button>
-            </div>
-          )}
-          {balPhase === "stopped" && (
-            <div className="space-y-4">
-              <p id="bal-held" className="text-xl focus:outline-none" tabIndex={-1}>Held <strong><span className="num">{times[stage]?.toFixed(1)}</span> s</strong>{sway[stage] !== null && <span className="text-muted"> · movement level <span className="num">{sway[stage]}</span> mg</span>}</p>
-              {stoppedEarly ? <p className="you">Under 10 seconds, so the test stops here, as the CDC protocol says.</p> : stage < 3 ? <p>Well held. On to the next position.</p> : <p>All four positions done.</p>}
-              <div className="flex gap-3">
-                <button className="btn btn-plain" onClick={() => { setTimes((t) => t.map((x, i) => (i === stage ? null : x))); setBalPhase("ready"); }}>Redo</button>
-                {!stoppedEarly && stage < 3 ? <button className="btn btn-primary flex-1 text-lg" onClick={() => { setStage(stage + 1); setBalPhase("ready"); }}>Next position</button>
-                  : <button className="btn btn-primary flex-1 text-lg" onClick={() => setStep(4)}>Next: walking test</button>}
+            <section className="fixed inset-0 z-50 flex flex-col bg-wall text-white" aria-label="Balance position running">
+              <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
+                <h1 className="text-2xl font-bold">{BALANCE_STAGES[stage].name}: hold still. Helper, stay close.</h1>
+                <p className="num mt-4 text-[min(30vw,220px)] font-bold leading-none" aria-live="off">{balLeft.toFixed(1)}<span className="ml-3 align-middle text-3xl font-normal">s left</span></p>
+                <div className="mt-6 h-4 w-full max-w-xl bg-wall-dark" aria-hidden="true"><div className="h-4 bg-tape" style={{ width: `${(balLeft / 10) * 100}%` }} /></div>
+                {moveFlag && <p className="tape mt-4 px-4 py-2 text-xl font-bold">The phone felt a big movement. Did the feet move?</p>}
               </div>
-            </div>
+              <div className="border-t-4 border-ink bg-helper p-4">
+                <p className="mb-2 text-center text-xl font-bold text-white">Helper</p>
+                <button id="bal-moved" className="btn min-h-[22svh] w-full border-4 border-white bg-flag text-2xl text-white hover:underline" onClick={feetMoved}>Feet moved or needed support</button>
+              </div>
+            </section>
           )}
-          {err && <p className="bg-flag-soft p-3 text-flag" role="alert">{err}</p>}
-        </section>
+        </>
       )}
 
       {step === 4 && (
-        <section className="sheet space-y-6 p-4 sm:p-8">
-          <h1 className="text-3xl font-bold sm:text-4xl">Walking test: Timed Up and Go</h1>
-          <p className="text-lg">Optional, the third STEADI test. You need a chair, a mark on the floor 10 feet (3 meters) away, and room to turn.</p>
+        <>
           {tugPhase !== "run" && (
-            <div className="space-y-4">
-              <div className="you">
-                <span className="who">You do</span>
-                <p>Sit back in the chair (arms on the chair are fine for this one). Wear your usual shoes and use your cane or walker if you normally do. On &ldquo;Go&rdquo;, stand up, walk at your normal pace to the mark, turn, walk back and sit down.</p>
+            <section className={card}>
+              <div className="space-y-5 p-5 sm:p-8">
+                <Hallway />
+                <h1 className="text-2xl font-bold sm:text-3xl">Walking test: Timed Up and Go</h1>
+                {tugPhase === "ready" && <>
+                  <p className="text-2xl">Stand up, walk to the mark, turn, walk back and sit down.</p>
+                  <button id="tug-go" className="btn btn-primary min-h-16 w-full text-xl" onClick={startTug}>Go: start timing</button>
+                  <p className="text-[19px]">Optional, the third STEADI test. You need a chair, a mark on the floor 10 feet (3 meters) away, and room to turn. Sit back in the chair (arms on the chair are fine for this one). Wear your usual shoes and use your cane or walker if you normally do. On &ldquo;Go&rdquo;, walk at your normal pace.</p>
+                  <button className="btn btn-plain" onClick={() => { setTug(null); void finish(null); }}>Skip this test</button>
+                </>}
+                {tugPhase === "done" && tug !== null && (
+                  <div className="space-y-4">
+                    <p className="text-3xl">Took <strong><span className="num">{tug.toFixed(1)}</span> s</strong>.</p>
+                    {tug < TUG_TOO_FAST ? (
+                      <p className="bg-flag-soft p-3 text-flag" role="alert">That is faster than anyone can stand up, walk 10 feet, turn, walk back and sit down (it takes most people 7 seconds or more). Stop may have been tapped by mistake, so please redo it.</p>
+                    ) : (
+                      <p className={tug >= TUG_LINE ? "you" : "text-xl"}>{tug >= TUG_LINE ? `That is ${TUG_LINE} seconds or more, the CDC line for a higher risk of falling.` : `Under the CDC line of ${TUG_LINE} seconds.`}</p>
+                    )}
+                    {tug >= TUG_TOO_FAST && <button autoFocus className="btn btn-primary min-h-16 w-full text-xl" onClick={() => void finish(tug)}>See the summary</button>}
+                    <button autoFocus={tug < TUG_TOO_FAST} className={tug < TUG_TOO_FAST ? "btn btn-primary min-h-16 w-full text-xl" : "btn btn-plain"} onClick={() => { setTug(null); setTugPhase("ready"); }}>Redo</button>
+                  </div>
+                )}
+                {err && <p className="bg-flag-soft p-3 text-flag" role="alert">{err}</p>}
               </div>
-              <div className="helper">
-                <span className="who">Helper does</span>
-                <p>Walk beside them, ready to steady them. Press Go as you say it, and press Stop the moment they are sitting back down. Watch how they walk and turn: slow steps, shuffling or losing balance are worth telling the doctor.</p>
-              </div>
-            </div>
-          )}
-          {tugPhase === "ready" && (
-            <div className="flex flex-wrap gap-3">
-              <button id="tug-go" className="btn btn-primary flex-1 text-lg" onClick={startTug}>Go: start timing</button>
-              <button className="btn btn-plain" onClick={() => { setTug(null); void finish(null); }}>Skip this test</button>
-            </div>
+              {tugPhase === "ready" && <Helper><p>Walk beside them, ready to steady them. Press Go as you say it, and press Stop the moment they are sitting back down. Watch how they walk and turn: slow steps, shuffling or losing balance are worth telling the doctor.</p></Helper>}
+            </section>
           )}
           {tugPhase === "run" && (
-            <div className="text-center">
-              <p className="text-xl font-bold">Walking. Helper, stay close.</p>
-              <p className="mt-3 text-6xl font-bold" aria-live="off"><span className="num">{tugNow.toFixed(1)}</span> s</p>
-              <button autoFocus className="btn btn-primary mt-6 w-full text-lg" onClick={stopTug}>Sat back down: stop</button>
-            </div>
-          )}
-          {tugPhase === "done" && tug !== null && (
-            <div className="space-y-4">
-              <p className="text-xl">Took <strong><span className="num">{tug.toFixed(1)}</span> s</strong>.</p>
-              {tug < TUG_TOO_FAST ? (
-                <p className="bg-flag-soft p-3 text-flag" role="alert">That is faster than anyone can stand up, walk 10 feet, turn, walk back and sit down (it takes most people 7 seconds or more). Stop may have been tapped by mistake, so please redo it.</p>
-              ) : (
-                <p className={tug >= TUG_LINE ? "you" : ""}>{tug >= TUG_LINE ? `That is ${TUG_LINE} seconds or more, the CDC line for a higher risk of falling.` : `Under the CDC line of ${TUG_LINE} seconds.`}</p>
-              )}
-              <div className="flex gap-3">
-                <button autoFocus={tug < TUG_TOO_FAST} className={tug < TUG_TOO_FAST ? "btn btn-primary flex-1 text-lg" : "btn btn-plain"} onClick={() => { setTug(null); setTugPhase("ready"); }}>Redo</button>
-                {tug >= TUG_TOO_FAST && <button autoFocus className="btn btn-primary flex-1 text-lg" onClick={() => void finish(tug)}>See the summary</button>}
+            <section className="fixed inset-0 z-50 flex flex-col bg-wall text-white" aria-label="Walking test running">
+              <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
+                <h1 className="text-2xl font-bold">Walking. Helper, stay close.</h1>
+                <p className="num mt-4 text-[min(30vw,220px)] font-bold leading-none" aria-live="off">{tugNow.toFixed(1)}<span className="ml-3 align-middle text-3xl font-normal">s</span></p>
               </div>
-            </div>
+              <div className="border-t-4 border-ink bg-helper p-4">
+                <p className="mb-2 text-center text-xl font-bold text-white">Helper</p>
+                <button autoFocus className="btn min-h-[22svh] w-full border-4 border-white bg-sheet text-2xl text-ink hover:underline" onClick={stopTug}>Sat back down: stop</button>
+              </div>
+            </section>
           )}
-          {err && <p className="bg-flag-soft p-3 text-flag" role="alert">{err}</p>}
-        </section>
+        </>
       )}
 
-      {step === 5 && result && <Summary result={result} age={age} sex={sex} answers={answers} finalCount={finalCount} usedArms={usedArms} times={times} tug={tug} unsaved={unsaved} onRestart={reset} />}
+      {step === 5 && result && <div className="mx-auto max-w-4xl"><Summary result={result} age={age} sex={sex} answers={answers} finalCount={finalCount} usedArms={usedArms} times={times} tug={tug} unsaved={unsaved} onRestart={reset} /></div>}
       </div>
     </div>
   );
