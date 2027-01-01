@@ -51,6 +51,10 @@ body { font-family: var(--font-sans); line-height: 1.5; font-size: 1.125rem; }
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .tabular { font-variant-numeric: tabular-nums; }
 .sheet { background: var(--color-sheet); border: 2px solid var(--color-ink); }
+/* on a phone the clipboard is already the frame: the question list loses its own box so the statements run wider */
+/* keyboard focus scrolled into view never lands under the checklist tally */
+html:has(.tally) { scroll-padding-bottom: 5rem; }
+@media (max-width: 639px) { .checklist.sheet { border: 0; padding: 0.25rem 0 0; } }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 4px; padding: 0.75rem 1.25rem; font-weight: 700; font-size: 1rem; min-height: 52px; border: 2px solid transparent; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn-primary { background: var(--color-act); color: #fff; }
