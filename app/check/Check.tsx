@@ -221,7 +221,7 @@ export default function Check() {
     if (step > 0) { if (step === 2) setQ(KEY_QUESTIONS.length - 1); setStep(step - 1); }
   };
   const ROOMS = ["Chair, with the helper", "Door note", "Chair", "Counter", "Hallway", "Fridge door"];
-  const card = "card mx-auto max-w-2xl";
+  const card = "card mx-auto max-w-2xl lg:max-w-5xl";
 
   return (
     <div className="pb-12">
@@ -245,8 +245,9 @@ export default function Check() {
       {interrupted && !running && <p className="helper mx-auto mb-4 max-w-2xl font-bold" role="status">The test stopped because the screen locked or the page was left. Nothing from it was saved: start that test again.</p>}
       {step === 0 && (
         <section className={card}>
-          <div className="space-y-5 p-5 sm:p-8">
-            <HelperFigure />
+           <div className="grid gap-5 p-5 sm:p-8 lg:grid-cols-[minmax(0,2fr)_3fr] lg:items-start lg:gap-10">
+            <div className="flex justify-center lg:pt-2"><HelperFigure /></div>
+            <div className="min-w-0 space-y-5">
             <h1 className="text-2xl font-bold sm:text-3xl">Before you start</h1>
             <p className="text-2xl">Put a sturdy chair without arms against a wall.</p>
             <p>The check takes about 10 minutes: three questions, a 30-second chair stand and four balance positions.</p>
@@ -266,6 +267,7 @@ export default function Check() {
             {!helper && ageOk && sexPick && <p className="text-muted">Tick the helper box below to go on. No helper today? <Link href="/checklist" className="font-bold text-act underline hover:decoration-2">Answer the 12-question checklist</Link> on your own instead.</p>}
             {(age === "" || (ageOk && !sexPick)) && <p className="text-muted">Enter the age and sex of the person doing the check: the CDC chair-stand line depends on both.</p>}
             {age !== "" && !ageOk && <p className="text-flag">Enter an age between 18 and 110.</p>}
+            </div>
           </div>
           <Helper>
             <label className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-7 w-7 shrink-0 accent-[#ffffff]" checked={helper} onChange={(e) => setHelper(e.target.checked)} /><span><strong>I will stand right next to them</strong> during the chair stand and balance tests, ready to steady them. (CDC asks the tester to stand next to the person for safety.)</span></label>
@@ -277,8 +279,9 @@ export default function Check() {
         const k = KEY_QUESTIONS[q];
         return (
           <section className={card}>
-            <div className="space-y-5 p-5 sm:p-8">
-              <DoorNote />
+             <div className="grid gap-5 p-5 sm:p-8 lg:grid-cols-[minmax(0,2fr)_3fr] lg:items-start lg:gap-10">
+              <div className="flex justify-center lg:pt-2"><DoorNote /></div>
+              <div className="min-w-0 space-y-5">
               <h1 className="text-2xl font-bold sm:text-3xl">Question <span className="num">{q + 1}</span> of 3</h1>
               <p className="text-3xl font-bold leading-snug">{k.text}</p>
               <p className="text-muted">Answer for the past 12 months. These are the questions CDC asks doctors to ask every older adult once a year.</p>
@@ -286,6 +289,7 @@ export default function Check() {
                 {[true, false].map((v) => (
                   <button key={String(v)} aria-pressed={answers[k.id] === v} onClick={() => answer(k.id, v)} className="btn btn-pick min-h-16 w-full text-2xl">{v ? "Yes" : "No"}</button>
                 ))}
+              </div>
               </div>
             </div>
             <Helper><p>Read the question out if that helps, and let them answer in their own words.</p></Helper>
@@ -297,8 +301,9 @@ export default function Check() {
         <>
           {phase === "ready" && (
             <section className={card}>
-              <div className="space-y-5 p-5 sm:p-8">
-                <ChairStandFigure />
+               <div className="grid gap-5 p-5 sm:p-8 lg:grid-cols-[minmax(0,2fr)_3fr] lg:items-start lg:gap-10">
+                <div className="flex justify-center lg:pt-2"><ChairStandFigure /></div>
+                <div className="min-w-0 space-y-5">
                 <h1 className="text-2xl font-bold sm:text-3xl">30-second chair stand</h1>
                 <p className="text-2xl">Arms crossed, stand up fully and sit down, until &ldquo;Stop&rdquo;.</p>
                 <button className="btn btn-primary min-h-16 w-full text-xl" onClick={startChair}>Start: 3, 2, 1, Go</button>
@@ -308,6 +313,7 @@ export default function Check() {
                   <li>On &ldquo;Go&rdquo;, stand all the way up, then sit back down. Keep going until &ldquo;Stop&rdquo;.</li>
                 </ol>
                 <button className="btn btn-plain" onClick={() => setStep(3)}>Skip this test</button>
+                </div>
               </div>
               <Helper>
                 <ul className="list-disc space-y-1 pl-6">
@@ -354,8 +360,9 @@ export default function Check() {
         <>
           {balPhase !== "run" && (
             <section className={card}>
-              <div className="space-y-5 p-5 sm:p-8">
-                <div className="flex justify-center"><Feet stage={stage} large /></div>
+               <div className="grid gap-5 p-5 sm:p-8 lg:grid-cols-[minmax(0,2fr)_3fr] lg:items-start lg:gap-10">
+                <div className="flex justify-center lg:pt-2"><Feet stage={stage} large /></div>
+                <div className="min-w-0 space-y-5">
                 <h1 className="text-2xl font-bold sm:text-3xl">Balance: position <span className="num">{stage + 1}</span> of 4, {BALANCE_STAGES[stage].name.toLowerCase()}</h1>
                 {balPhase === "ready" && <>
                   <p className="text-2xl">Hold this position for 10 seconds without moving your feet.</p>
@@ -372,6 +379,7 @@ export default function Check() {
                   </div>
                 )}
                 {err && <p className="bg-flag-soft p-3 text-flag" role="alert">{err}</p>}
+                </div>
               </div>
               {balPhase === "ready" && <Helper><p>Hold their arm while they get into position, let go when they&apos;re steady, and stay ready to help. Press the red button if their feet move or they grab for support.</p></Helper>}
             </section>
@@ -397,8 +405,9 @@ export default function Check() {
         <>
           {tugPhase !== "run" && (
             <section className={card}>
-              <div className="space-y-5 p-5 sm:p-8">
-                <Hallway />
+               <div className="grid gap-5 p-5 sm:p-8 lg:grid-cols-[minmax(0,2fr)_3fr] lg:items-start lg:gap-10">
+                <div className="flex justify-center lg:pt-2"><Hallway /></div>
+                <div className="min-w-0 space-y-5">
                 <h1 className="text-2xl font-bold sm:text-3xl">Walking test: Timed Up and Go</h1>
                 {tugPhase === "ready" && <>
                   <p className="text-2xl">Stand up, walk to the mark, turn, walk back and sit down.</p>
@@ -419,6 +428,7 @@ export default function Check() {
                   </div>
                 )}
                 {err && <p className="bg-flag-soft p-3 text-flag" role="alert">{err}</p>}
+                </div>
               </div>
               {tugPhase === "ready" && <Helper><p>Walk beside them, ready to steady them. Press Go as you say it, and press Stop the moment they are sitting back down. Watch how they walk and turn: slow steps, shuffling or losing balance are worth telling the doctor.</p></Helper>}
             </section>
