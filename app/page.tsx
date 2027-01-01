@@ -1,6 +1,9 @@
 import Link from "next/link";
 import v from "@/data/validation.json";
 import { Feet } from "@/components/Feet";
+import { Room } from "@/components/Room";
+import { Logo } from "@/components/Logo";
+import { AllParts } from "@/components/Nav";
 import { BALANCE_STAGES, nextSteps, score, type Input } from "@/lib/steadi";
 
 // An example check, scored by the same code the check uses.
@@ -16,18 +19,36 @@ export default function Home() {
   ] as const;
   return (
     <div>
-      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 pb-12 pt-8 sm:pt-12 lg:grid-cols-[1fr_1fr] lg:gap-12">
-        <div className="min-w-0">
-          <h1 className="text-4xl font-bold sm:text-5xl">A 10-minute fall-risk check you can do at home</h1>
-          <p className="mt-4 text-xl">For older adults and the family member who helps them. SteadyHome reads out the same three questions, chair stand and balance test doctors use (CDC STEADI), times them, scores them, prints a sheet to take to the next appointment, and then plans a first week of strength, balance and walking matched to the result.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <Link href="/check" className="btn btn-primary px-8 text-lg">Start the check</Link>
-            <Link href="/plan" className="py-3 font-bold text-act underline hover:decoration-2">See the activity plan</Link>
+      {/* the first screen: the room. Each object is a station of the check. */}
+      <section aria-labelledby="home-h" className="bg-wall text-white">
+        <div className="mx-auto max-w-[1500px] px-4 pt-4 pb-2 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+            <div className="max-w-3xl">
+              <p className="flex items-center gap-3 text-xl font-bold"><Logo size={40} />SteadyHome</p>
+              <h1 id="home-h" className="mt-2 text-3xl font-bold sm:text-4xl">A 10-minute fall-risk check, room by room</h1>
+              <p className="mt-2 text-xl">For older adults and the family member who helps them: the CDC STEADI tests doctors use, read out, timed and scored at home.</p>
+            </div>
+            <Link href="/check/" className="btn tape min-h-16 px-8 text-xl hover:underline">Start at the door</Link>
           </div>
-          <p className="mt-4 text-muted">You need a sturdy chair without arms, about 10 minutes, and someone to stand next to you. Free, no account, nothing leaves this device.</p>
-          <p className="mt-2 text-muted">No helper today? <Link href="/checklist" className="font-bold text-act underline hover:decoration-2">Answer the CDC&apos;s 12-question checklist</Link> on your own first.</p>
         </div>
+        <div className="overflow-hidden bg-desk">
+          <Room className="hidden h-[min(56.25vw,calc(100svh-180px))] min-h-[380px] w-full sm:block" />
+          <div className="sm:hidden"><Room half="left" className="h-auto w-full" /><Room half="right" className="h-auto w-full" /></div>
+        </div>
+      </section>
+      <section className="border-b-[3px] border-ink bg-desk">
+        <div className="mx-auto max-w-6xl px-4 py-8">
+          <p className="mb-4 text-lg">You need a sturdy chair without arms, about 10 minutes, and someone to stand next to you. Free, no account, nothing leaves this device. No helper today? <Link href="/checklist/" className="font-bold text-act underline hover:decoration-2">Answer the CDC&apos;s 12-question checklist</Link> on your own first.</p>
+          <AllParts />
+        </div>
+      </section>
 
+      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-12 lg:grid-cols-[1fr_1fr] lg:gap-12">
+        <div className="min-w-0">
+          <h2 className="text-3xl font-bold">What you take to the doctor</h2>
+          <p className="mt-4 text-xl">SteadyHome reads out the same three questions, chair stand and balance test doctors use (CDC STEADI), times them, scores them, prints a sheet to take to the next appointment, and then plans a first week of strength, balance and walking matched to the result.</p>
+          <p className="mt-4"><Link href="/plan/" className="font-bold text-act underline hover:decoration-2">See the activity plan</Link></p>
+        </div>
         <figure className="sheet min-w-0 p-4 sm:p-6" aria-labelledby="ex-cap">
           <figcaption id="ex-cap" className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-2">
             <span className="font-bold">Example summary sheet</span><span className="text-[16px] text-muted">age 76, female</span>
@@ -46,7 +67,7 @@ export default function Home() {
         </figure>
       </section>
 
-      <section className="border-y-2 border-ink bg-sheet">
+      <section className="border-y-[3px] border-ink bg-sheet">
         <div className="mx-auto max-w-6xl px-4 py-12">
           <h2 className="text-3xl font-bold">What happens in the check</h2>
           <div className="mt-6">

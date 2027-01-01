@@ -1,29 +1,35 @@
 @import "tailwindcss";
 
 /*
-  SteadyHome design tokens: a large-print session sheet.
+  SteadyHome design tokens: the house is the menu.
+  The first screen is a side view of a room at home, drawn flat; each object is a station of the check.
+  The check itself runs as large-print cards held at arm's length: one drawing, one sentence, one wide button.
   Type: Atkinson Hyperlegible for words (drawn for low-vision readers), Atkinson Hyperlegible Mono for
-  timers, counts and seconds. Base size 19 px.
+  timers, counts and seconds. Base size 21 px; headings no larger than they need to be: the drawing leads.
   Colour, each with one job:
-    ink     text and the rules of the sheet
-    muted   secondary text (7:1 on white)
-    desk    page background; sheet is the white paper
-    act     buttons, links, the person's own results
-    helper  everything the helper reads and does
+    wall    the deep teal wall, the room's field and the main buttons
+    floor   the pale floor, the page behind cards
+    tape    yellow floor tape: lines on the floor, station labels and the current step
+    helper  the helper's part, always at the bottom of a card, in its own colour (nothing else uses it)
+    ink     text and outlines
     held    a position held or a result that is fine
     flag    a result to talk about with a doctor
+  The printed summary stays a plain clinical sheet on white.
   Spacing: Tailwind's 4 px steps, using only 1, 2, 3, 4, 6, 8, 12, 16.
-  Corners: square sheets; 4 px on buttons and fields. Rules are 2 px. No shadows.
+  Corners: square; 4 px on buttons and fields. Rules are 2 or 3 px. No shadows.
 */
 @theme {
-  --color-ink: #15171a;
-  --color-muted: #454b54;
-  --color-rule: #c9d0da;
-  --color-desk: #e9eef4;
+  --color-ink: #12181b;
+  --color-muted: #3f474d;
+  --color-rule: #c9c2b2;
+  --color-desk: #efe9dc;
   --color-sheet: #ffffff;
-  --color-act: #1f4fa3;
-  --color-act-dark: #163a7a;
-  --color-act-soft: #e6edf9;
+  --color-wall: #0e4a50;
+  --color-wall-dark: #0a3a3f;
+  --color-tape: #f2c230;
+  --color-act: #0e4a50;
+  --color-act-dark: #0a3a3f;
+  --color-act-soft: #e3efef;
   --color-helper: #a84300;
   --color-helper-soft: #fff1e6;
   --color-held: #1e6b3a;
@@ -33,14 +39,15 @@
   --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, Consolas, monospace;
 }
-html { background: var(--color-desk); color: var(--color-ink); font-size: 17px; }
+html { background: var(--color-desk); color: var(--color-ink); font-size: 19px; }
 body { font-family: var(--font-sans); line-height: 1.5; font-size: 1.125rem; }
 @layer base {
-  :focus-visible { outline: 4px solid #e0a200; outline-offset: 2px; }
+  :focus-visible { outline: 4px solid var(--color-ink); outline-offset: 2px; box-shadow: 0 0 0 8px var(--color-tape); }
   h1[tabindex="-1"]:focus { outline: none; }
   h1, h2, h3 { line-height: 1.2; }
   a { text-underline-offset: 3px; }
 }
+@layer components {
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .tabular { font-variant-numeric: tabular-nums; }
 .sheet { background: var(--color-sheet); border: 2px solid var(--color-ink); }
@@ -64,6 +71,20 @@ body { font-family: var(--font-sans); line-height: 1.5; font-size: 1.125rem; }
 .navlink:hover { border-bottom-color: var(--color-act); }
 .navlink[aria-current="page"] { border-bottom-color: var(--color-ink); font-weight: 700; }
 @media (min-width: 640px) { .navlink { padding: 0.75rem 0.75rem; } }
+/* a station in the room: the object darkens its outline and gets a yellow ring when pointed at or focused */
+.station { cursor: pointer; }
+.station:hover > g, .station:focus-visible > g { filter: brightness(1.08); }
+.station:focus { outline: none; }
+.station:focus-visible { outline: none; box-shadow: none; }
+.station:focus-visible > g { outline: 6px solid var(--color-tape); outline-offset: 6px; }
+.station[aria-current="location"] > g { outline: 6px solid var(--color-tape); outline-offset: 6px; }
+/* a large-print card held at arm's length */
+.card { background: var(--color-sheet); border: 3px solid var(--color-ink); }
+.card-helper { background: var(--color-helper); color: #fff; padding: 1rem 1.25rem; }
+.card-helper > .who { display: block; font-weight: 700; margin-bottom: .25rem; }
+.tape { background: var(--color-tape); color: var(--color-ink); border: 2px solid var(--color-ink); }
+}
+
 @media print {
   header, footer, button, .no-print { display: none !important; }
   html { background: #fff; font-size: 10.5pt; }

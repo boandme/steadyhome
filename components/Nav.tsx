@@ -1,20 +1,42 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "@/components/Logo";
+import { STATIONS, stationForPath } from "@/lib/stations";
 
-const LINKS: [string, string, string][] = [["/check", "Start the check", "Check"], ["/history", "My progress", "Progress"], ["/plan", "Activity plan", "Plan"], ["/demo", "See the sensor", "Sensor"], ["/accuracy", "Accuracy", "Accuracy"]];
-
-export function Nav() {
+/** Inner pages: a strip of the room's wall with the way back to the room and where you are in the house. */
+export function HouseBar() {
   const path = usePathname();
+  const home = path === "/" || path === "";
+  if (home) return null;
+  const here = stationForPath(path);
+  const check = /\/check\/?$/.test(path);
   return (
-    <ul className="flex flex-wrap items-center text-[16px] sm:text-[17px]">
-      {LINKS.map(([h, l, s]) => (
-        <li key={h}>
-          <Link className="navlink whitespace-nowrap" href={h} aria-current={path === h || path === `${h}/` ? "page" : undefined}>
-            <span className="hidden md:inline">{l}</span><span className="md:hidden">{s}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <header className="no-print bg-wall text-white">
+      <nav aria-label="Where you are" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
+        <Link href="/" className="flex min-h-12 items-center gap-3 font-bold underline-offset-4 hover:underline"><Logo /><span>Back to the room</span></Link>
+        <p className="text-[18px]"><span className="sr-only">You are at: </span><span aria-hidden="true">You are at </span><span className="tape inline-block px-2 font-bold">{check ? "The check" : here ? `${here.object}: ${here.name}` : "SteadyHome"}</span></p>
+      </nav>
+    </header>
+  );
+}
+
+/** Every part of the house in words, for anyone who prefers a list or uses a screen reader. */
+export function AllParts({ heading = "All parts of the check", hideOnHome = false }: { heading?: string; hideOnHome?: boolean }) {
+  const path = usePathname();
+  if (hideOnHome && (path === "/" || path === "")) return null;
+  return (
+    <nav aria-label={heading} className="no-print">
+      <h2 className="text-xl font-bold">{heading}</h2>
+      <ul className="mt-2 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+        {STATIONS.map((s) => (
+          <li key={s.id} className="border-b-2 border-rule">
+            <Link href={s.href} aria-current={path.replace(/\/$/, "") + "/" === s.href ? "page" : undefined} className="flex min-h-12 flex-col justify-center py-2 underline-offset-4 hover:underline">
+              <span className="font-bold">{s.name}</span><span className="text-[17px] text-muted">{s.object} · {s.about}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
