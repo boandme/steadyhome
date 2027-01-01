@@ -110,6 +110,7 @@ export function Room({ current, compact = false, half, className = "", style }: 
 
       {/* the sturdy chair against the wall: chair stand */}
       {station("chair", <g>
+        <rect x="915" y="240" width="230" height="400" fill="transparent" />
         <rect x="930" y="300" width="26" height="340" fill={WOOD} stroke={INK} strokeWidth="4" />
         <rect x="930" y="470" width="200" height="28" fill={WOOD} stroke={INK} strokeWidth="4" />
         <rect x="1100" y="498" width="22" height="142" fill={WOOD} stroke={INK} strokeWidth="4" />
