@@ -100,13 +100,23 @@ export default function Demo() {
           const pose = poseFor(here, lastPose.current); lastPose.current = pose;
           const moving = isTransition(here);
           return (
-            <div className="mb-4 flex items-end gap-4">
+            <div className="mb-4 flex flex-wrap items-end gap-x-8 gap-y-4">
+              <div className="flex items-end gap-4">
               <Volunteer pose={pose} moving={moving} />
               <p className="pb-2 text-[18px] sm:text-[21px]">
                 <span className="block text-[16px] text-muted">At <span className="num">{(pos / rec.fs).toFixed(1)}</span> s the dataset says</span>
                 <strong className={`whitespace-nowrap ${moving ? "tape-mark" : ""}`}>{here ? ACT_NAMES[here.act] ?? "Moving" : "Between labels"}</strong>
                 {moving && <span className="block text-[16px]">a real {here!.act === 8 ? "stand" : "sit"}: the phone should count it</span>}
               </p>
+              </div>
+              <table className="w-full text-left md:ml-auto md:w-[22rem] md:self-center">
+                <caption className="sr-only">Detector tally</caption>
+                <tbody>
+                  <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">Transitions in the labels</th><td className="num py-2 text-right text-2xl font-bold">{trans.length}</td></tr>
+                  <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">Detected so far in the playback</th><td className="num py-2 text-right text-2xl font-bold text-act">{events.length}</td></tr>
+                  <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">False alarms so far in the playback</th><td className="num py-2 text-right text-2xl font-bold">{events.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length}</td></tr>
+                </tbody>
+              </table>
             </div>
           );
         })()}
@@ -130,14 +140,6 @@ export default function Demo() {
           <li className="flex items-start gap-3"><svg width="28" height="20" aria-hidden="true" className="mt-1 shrink-0"><circle cx="14" cy="10" r="7" fill="#fff" stroke="#0e4a50" strokeWidth="2.5" /></svg><span>Open circle: where the detector fires over the whole recording</span></li>
           <li className="flex items-start gap-3"><svg width="28" height="20" aria-hidden="true" className="mt-1 shrink-0"><circle cx="14" cy="10" r="8" fill="#0e4a50" /></svg><span>Filled dark teal dot: a detection as the playback reaches it; the black upright line is the playhead</span></li>
         </ul>        {full && <p className="mt-3 text-[18px]"><strong>Result:</strong> the detector found {full.ev.filter((e) => trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} of the {trans.length} real transitions, with {full.ev.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} false alarms, in a volunteer it was never tuned on. During a real check, the helper&apos;s count still goes on the sheet; the phone is a second opinion.</p>}
-        <table className="mt-4 w-full max-w-md text-left">
-          <caption className="sr-only">Detector tally</caption>
-          <tbody>
-            <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">Transitions in the labels</th><td className="num py-2 text-right text-2xl font-bold">{trans.length}</td></tr>
-            <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">Detected so far in the playback</th><td className="num py-2 text-right text-2xl font-bold text-act">{events.length}</td></tr>
-            <tr className="border-b-2 border-rule"><th scope="row" className="py-2 pr-4 font-normal">False alarms so far in the playback</th><td className="num py-2 text-right text-2xl font-bold">{events.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length}</td></tr>
-          </tbody>
-        </table>
         <div className="no-print mt-4 flex flex-wrap items-center gap-3"><button className="btn btn-plain" onClick={checkServer}>Analyze the whole recording at once</button><p className="text-[15px]" role="status">{server}</p></div>
         <p className="mt-3 text-[15px] text-muted">{rec.source}. Reyes-Ortiz J, Anguita D, Oneto L, Parra X (2015), Smartphone-Based Recognition of Human Activities and Postural Transitions, UCI Machine Learning Repository, doi:10.24432/C54G7M.</p>
       </div>
