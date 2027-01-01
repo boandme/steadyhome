@@ -51,7 +51,8 @@ await page.getByRole("button", { name: "Play" }).click();
 await page.waitForTimeout(8500);
 await page.getByRole("button", { name: "Analyze the whole recording at once" }).click(); await page.waitForTimeout(800);
 await shot("08-sensor-replay.png", 60);
-await page.goto(`${URL}/accuracy`); await page.waitForTimeout(400); await shot("09-accuracy.png", 0);
+await page.goto(`${URL}/accuracy`); await page.waitForTimeout(400);
+await shot("09-accuracy.png", await page.evaluate(() => document.querySelector("table").getBoundingClientRect().top + scrollY - 260)); // the results and their tallies
 // second saved check for the progress chart
 const m = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage();
 await m.goto(`${URL}/check`); await m.waitForTimeout(400);
