@@ -6,7 +6,7 @@ import { LEVELS, SOURCE, SOURCE_PAGES, SOURCE_URL, STOP_SIGNS, WHOM, levelFromCh
 
 const KIND: Record<Block["kind"], { label: string; cls: string }> = {
   balance: { label: "Balance", cls: "bg-act-soft text-act-dark" },
-  strength: { label: "Strength", cls: "bg-helper-soft text-helper" },
+  strength: { label: "Strength", cls: "bg-sheet text-ink ring-2 ring-inset ring-ink" },
   walk: { label: "Walk", cls: "bg-held-soft text-held" },
 };
 
@@ -24,7 +24,7 @@ export default function ActivityPlan() {
   const week = weekFor(level);
 
   return (
-    <div className="px-4 py-6 sm:px-8">
+    <div className="px-3 py-6 sm:px-8">
       <div className="no-print">
         <h1 className="text-3xl font-bold">After the check: a first week of activity</h1>
         <p className="mt-2 max-w-3xl text-muted">
@@ -43,7 +43,7 @@ export default function ActivityPlan() {
         </fieldset>
       </div>
 
-      <section className="sheet mt-8 p-5 print:mt-0 print:border-0 print:p-0 print:text-[14px] print:leading-snug" aria-labelledby="week-h">
+      <section className="sheet -mx-3 mt-8 border-x-0 px-3 py-5 sm:mx-0 sm:border-x-2 sm:p-5 print:mx-0 print:mt-0 print:border-0 print:p-0 print:text-[14px] print:leading-snug" aria-labelledby="week-h">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 id="week-h" className="text-2xl font-bold">Week 1: {LEVELS[level].name.toLowerCase()}</h2>
           <button className="btn btn-plain no-print" onClick={() => window.print()}>Print this week</button>
@@ -52,7 +52,7 @@ export default function ActivityPlan() {
         <ol className="mt-4 divide-y-2 divide-rule border-y-2 border-ink print:mt-2">
           {week.map((d) => (
             <li key={d.day} className="grid gap-2 py-3 print:gap-1 print:py-1 sm:grid-cols-[8rem_1fr_3rem] sm:items-start">
-              <p className="text-lg font-bold">{d.day}</p>
+              <p className="flex items-center justify-between text-lg font-bold">{d.day}<span className="h-8 w-8 border-2 border-ink sm:hidden print:hidden" aria-hidden="true" /></p>
               {d.blocks.length ? (
                 <ul className="space-y-2 print:space-y-0">
                   {d.blocks.map((b, i) => (

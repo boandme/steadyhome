@@ -43,7 +43,7 @@ function Drawing({ id }: { id: StationId }) {
 
 /** The frame the page's content sits in: the object's own surface around a white sheet. */
 const FRAMES: Partial<Record<StationId, string>> = {
-  fridge: "rounded-[14px] border-[3px] border-ink bg-[#e6e9e8] p-3 sm:p-8 sm:pl-16 relative",
+  fridge: "rounded-[14px] border-[3px] border-ink bg-[#e6e9e8] p-1.5 sm:p-8 sm:pl-16 relative",
   progress: "border-[3px] border-ink bg-sheet border-t-[28px] border-t-wall-dark",
   checklist: "border-[14px] border-[#8a5a35] bg-sheet outline outline-[3px] outline-ink relative",
   accuracy: "border-[10px] border-ink bg-sheet",
