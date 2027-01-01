@@ -2,12 +2,20 @@ import Link from "next/link";
 import v from "@/data/validation.json";
 import { Feet } from "@/components/Feet";
 import { Room } from "@/components/Room";
+import { ChairStandFigure, DoorNote, Hallway } from "@/components/Figure";
 import { Logo } from "@/components/Logo";
 import { AllParts } from "@/components/Nav";
 import { BALANCE_STAGES, nextSteps, score, type Input } from "@/lib/steadi";
 
 // An example check, scored by the same code the check uses.
 const EXAMPLE: Input = { age: 76, sex: "female", answers: { fell: true, unsteady: false, worry: true }, chairStands: 8, balance: [10, 10, 6.2, null] };
+
+const PARTS_AT_HOME = [
+  { name: "Three questions", where: "Door note", time: "1 minute", picture: <DoorNote />, you: "Answer yes or no: fallen in the past year, feel unsteady, worry about falling.", helper: "Reads them out if that helps." },
+  { name: "Chair stand", where: "Chair", time: "30 seconds", picture: <ChairStandFigure still />, you: "Arms crossed, stand up fully and sit down as many times as you can between \u201cGo\u201d and \u201cStop\u201d.", helper: "Stands beside the chair and taps a large button for each full stand." },
+  { name: "Balance", where: "Counter", time: "4 × 10 seconds", picture: <span className="grid grid-cols-4 gap-1 pb-2 [&_svg]:h-auto [&_svg]:w-14">{BALANCE_STAGES.map((b, i) => <Feet key={b.n} stage={i} />)}</span>, you: "Hold four foot positions, each harder than the last. The test stops at the first one you can\u2019t hold.", helper: "Holds your arm into position, lets go, and presses a button if your feet move." },
+  { name: "Walking test", where: "Hallway", time: "optional, under a minute", picture: <Hallway />, you: "Timed Up and Go: stand up from a chair, walk 10 feet at your normal pace, turn, walk back and sit down.", helper: "Walks beside you, presses Go and Stop, and watches how you walk and turn." },
+];
 
 export default function Home() {
   const r = score(EXAMPLE);
@@ -43,13 +51,16 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-12 lg:grid-cols-[1fr_1fr] lg:gap-12">
-        <div className="min-w-0">
+      <section className="mx-auto max-w-6xl px-4 py-12">
+        <div className="max-w-3xl">
           <h2 className="text-3xl font-bold">What you take to the doctor</h2>
-          <p className="mt-4 text-xl">SteadyHome reads out the same three questions, chair stand and balance test doctors use (CDC STEADI), times them, scores them, prints a sheet to take to the next appointment, and then plans a first week of strength, balance and walking matched to the result.</p>
-          <p className="mt-4"><Link href="/plan/" className="font-bold text-act underline hover:decoration-2">See the activity plan</Link></p>
+          <p className="mt-4 text-xl">SteadyHome reads out the same three questions, chair stand and balance test doctors use (CDC STEADI), times them, scores them, prints a sheet to take to the next appointment, and then plans a first week of strength, balance and walking matched to the result. <Link href="/plan/" className="font-bold text-act underline hover:decoration-2">See the activity plan</Link></p>
         </div>
-        <figure className="sheet min-w-0 p-4 sm:p-6" aria-labelledby="ex-cap">
+        {/* the example sheet, held on the fridge door with a magnet */}
+        <div className="relative mt-8 rounded-[14px] border-[3px] border-ink bg-[#e6e9e8] p-3 sm:p-8 sm:pl-16">
+          <span aria-hidden="true" className="absolute top-10 left-5 hidden h-40 w-3 bg-ink sm:block" />
+          <span aria-hidden="true" className="absolute -top-2 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full border-2 border-ink bg-tape" />
+        <figure className="sheet mx-auto min-w-0 max-w-3xl p-4 sm:p-6" aria-labelledby="ex-cap">
           <figcaption id="ex-cap" className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-2">
             <span className="font-bold">Example summary sheet</span><span className="text-[16px] text-muted">age 76, female</span>
           </figcaption>
@@ -65,29 +76,23 @@ export default function Home() {
           <p className="mt-4 font-bold">Ask your doctor</p>
           <ul className="mt-1 list-disc space-y-1 pl-6 text-[17px]">{ask.map((s) => <li key={s.text}>{s.text}</li>)}</ul>
         </figure>
+        </div>
       </section>
 
       <section className="border-y-[3px] border-ink bg-sheet">
         <div className="mx-auto max-w-6xl px-4 py-12">
           <h2 className="text-3xl font-bold">What happens in the check</h2>
-          <div className="mt-6">
-            <table className="stack-table w-full text-left">
-              <caption className="sr-only">Each part of the check, what the person does and what the helper does</caption>
-              <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-4">Part</th><th className="py-2 pr-4">You do</th><th className="py-2 text-helper">Helper does</th></tr></thead>
-              <tbody>
-                <tr className="border-b-2 border-rule align-top"><th scope="row" className="py-3 pr-4">Three questions<span className="block font-normal text-muted">1 minute</span></th><td data-label="You do" className="py-3 pr-4">Answer yes or no: fallen in the past year, feel unsteady, worry about falling.</td><td data-label="Helper does" className="helper-cell py-3">Reads them out if that helps.</td></tr>
-                <tr className="border-b-2 border-rule align-top"><th scope="row" className="py-3 pr-4">Chair stand<span className="block font-normal text-muted">30 seconds</span></th><td data-label="You do" className="py-3 pr-4">Arms crossed, stand up fully and sit down as many times as you can between &ldquo;Go&rdquo; and &ldquo;Stop&rdquo;.</td><td data-label="Helper does" className="helper-cell py-3">Stands beside the chair and taps a large button for each full stand.</td></tr>
-                <tr className="border-b-2 border-rule align-top">
-                  <th scope="row" className="py-3 pr-4">Balance<span className="block font-normal text-muted">4 × 10 seconds</span></th>
-                  <td data-label="You do" className="py-3 pr-4">Hold four foot positions, each harder than the last. The test stops at the first one you can&apos;t hold.
-                    <span className="mt-3 grid max-w-[22rem] grid-cols-4 gap-2 [&_svg]:h-auto [&_svg]:w-full" aria-hidden="true">{BALANCE_STAGES.map((b, i) => <Feet key={b.n} stage={i} />)}</span>
-                  </td>
-                  <td data-label="Helper does" className="helper-cell py-3">Holds your arm into position, lets go, and presses a button if your feet move.</td>
-                </tr>
-                <tr className="border-b-2 border-rule align-top"><th scope="row" className="py-3 pr-4">Walking test<span className="block font-normal text-muted">optional, under a minute</span></th><td data-label="You do" className="py-3 pr-4">Timed Up and Go: stand up from a chair, walk 10 feet at your normal pace, turn, walk back and sit down.</td><td data-label="Helper does" className="helper-cell py-3">Walks beside you, presses Go and Stop, and watches how you walk and turn.</td></tr>
-              </tbody>
-            </table>
-          </div>
+          <p className="mt-2 text-muted">Four stops around the room, in this order. The helper&apos;s part is at the bottom of each, in orange.</p>
+          <ol className="mt-6 grid gap-x-4 gap-y-8 md:grid-cols-2 lg:grid-cols-4">
+            {PARTS_AT_HOME.map((p) => (
+              <li key={p.name} className="flex flex-col border-t-[6px] border-tape">
+                <div className="flex h-44 items-end justify-center overflow-hidden bg-desk pt-2 [&>svg]:max-h-40">{p.picture}</div>
+                <h3 className="mt-3 text-xl font-bold">{p.name}<span className="block text-[17px] font-normal text-muted">{p.where} · {p.time}</span></h3>
+                <p className="mt-2 flex-1 pb-3"><span className="sr-only">You do: </span>{p.you}</p>
+                <p className="card-helper"><span className="who">Helper</span>{p.helper}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

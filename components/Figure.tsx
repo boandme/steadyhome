@@ -43,8 +43,13 @@ function Floor({ w }: { w: number }) {
 }
 
 /** Sit, stand, sit: the 30-second chair stand, at its own pace, with a pause control. */
-export function ChairStandFigure() {
+export function ChairStandFigure({ still = false }: { still?: boolean }) {
   const [paused, setPaused] = useState(false);
+  if (still) return (
+    <svg viewBox="0 0 360 240" className="mx-auto block h-40 w-auto" role="img" aria-label="Sitting on the chair with arms crossed, and standing up fully with arms crossed.">
+      <Floor w={360} /><Chair /><Sitting /><Chair x={180} /><Standing x={180} />
+    </svg>
+  );
   return (
     <figure className="m-0">
       <div className="motion-safe:block motion-reduce:hidden">
