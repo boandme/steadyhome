@@ -29,8 +29,9 @@ function Sitting({ x = 0 }: { x?: number }) {
   );
 }
 function Standing({ x = 0 }: { x?: number }) {
+  // standing up in front of the chair, where the feet were
   return (
-    <g transform={`translate(${x} 0)`}>
+    <g transform={`translate(${x + 40} 0)`}>
       <circle cx="84" cy="18" r="16" fill={SKIN} stroke={INK} strokeWidth="3" />
       <path d="M72 36 h26 l2 66 h-30 z" fill={SHIRT} stroke={INK} strokeWidth="3" />
       <rect x="72" y="102" width="12" height="104" fill={INK} /><rect x="88" y="102" width="12" height="104" fill={INK} />
@@ -46,23 +47,23 @@ function Floor({ w }: { w: number }) {
 export function ChairStandFigure({ still = false }: { still?: boolean }) {
   const [paused, setPaused] = useState(false);
   if (still) return (
-    <svg viewBox="0 0 360 240" className="mx-auto block h-40 w-auto" role="img" aria-label="Sitting on the chair with arms crossed, and standing up fully with arms crossed.">
-      <Floor w={360} /><Chair /><Sitting /><Chair x={180} /><Standing x={180} />
+    <svg viewBox="0 0 370 240" className="mx-auto block h-40 w-auto max-w-full" role="img" aria-label="Sitting on the chair with arms crossed, and standing up fully with arms crossed.">
+      <Floor w={370} /><Chair /><Sitting /><Chair x={180} /><Standing x={180} />
     </svg>
   );
   return (
     <figure className="m-0">
       <div className="motion-safe:block motion-reduce:hidden">
-        <svg viewBox="0 0 180 240" className="mx-auto block h-56 w-auto" role="img" aria-label="A person stands up fully from a chair with arms crossed, then sits back down, again and again.">
-          <Floor w={180} />
+        <svg viewBox="0 0 190 240" className="mx-auto block h-56 w-auto max-w-full" role="img" aria-label="A person stands up fully from a chair with arms crossed, then sits back down, again and again.">
+          <Floor w={190} />
           <Chair />
           <g className="pose-sit" style={{ animationPlayState: paused ? "paused" : "running" }}><Sitting /></g>
           <g className="pose-stand" style={{ animationPlayState: paused ? "paused" : "running" }}><Standing /></g>
         </svg>
         <p className="mt-2 text-center"><button type="button" className="btn btn-plain" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>{paused ? "Play the picture" : "Pause the picture"}</button></p>
       </div>
-      <svg viewBox="0 0 360 240" className="mx-auto h-56 w-auto motion-safe:hidden motion-reduce:block" role="img" aria-label="Two pictures: sitting on the chair with arms crossed, and standing up fully with arms crossed.">
-        <Floor w={360} />
+      <svg viewBox="0 0 370 240" className="mx-auto h-56 w-auto max-w-full motion-safe:hidden motion-reduce:block" role="img" aria-label="Two pictures: sitting on the chair with arms crossed, and standing up fully with arms crossed.">
+        <Floor w={370} />
         <Chair /><Sitting />
         <Chair x={180} /><Standing x={180} />
       </svg>
@@ -104,9 +105,9 @@ export function DoorNote() {
 /** The hallway with the 10-foot tape line, for the walking test. */
 export function Hallway() {
   return (
-    <svg viewBox="0 0 360 240" className="mx-auto block h-48 w-auto max-w-full" role="img" aria-label="A chair at one end of a clear hallway, a tape line on the floor 10 feet long, and a mark where you turn.">
-      <rect x="0" y="0" width="360" height="208" fill="#0e4a50" />
-      <Floor w={360} />
+    <svg viewBox="0 0 370 240" className="mx-auto block h-48 w-auto max-w-full" role="img" aria-label="A chair at one end of a clear hallway, a tape line on the floor 10 feet long, and a mark where you turn.">
+      <rect x="0" y="0" width="370" height="208" fill="#0e4a50" />
+      <Floor w={370} />
       <Chair x={-20} />
       <rect x="120" y="220" width="220" height="8" fill={TAPE} stroke={INK} strokeWidth="1.5" />
       <rect x="336" y="212" width="8" height="24" fill={INK} />
