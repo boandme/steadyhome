@@ -229,8 +229,8 @@ export default function Check() {
       {/* where you are in the house, and the way back */}
       <nav aria-label="Where you are in the check" className="no-print border-b-[3px] border-ink bg-sheet">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
-          {step > 0 && step < 5 && !running && <button type="button" className="btn btn-plain min-w-28" onClick={back}>Back</button>}
-          <p className="font-bold">Part {step + 1} of {STEPS.length}: {STEPS[step]}<span className="font-normal text-muted"> · {ROOMS[step]}</span></p>
+          {step > 0 && step < 5 && !running && <button type="button" className="btn btn-plain min-w-24 max-sm:!px-4" onClick={back}>Back</button>}
+          <p className="min-w-0 flex-1 font-bold max-sm:text-[18px] max-sm:leading-snug">Part {step + 1} of {STEPS.length}: {STEPS[step]}<span className="font-normal text-muted"> · {ROOMS[step]}</span></p>
           <div className="w-full pb-1"><Route steps={STEPS} current={step} /></div>
         </div>
       </nav>
