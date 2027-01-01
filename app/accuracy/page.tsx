@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import v from "@/data/validation.json";
+import { Scene } from "@/components/Scene";
 
 export const metadata: Metadata = { title: "Accuracy · SteadyHome" };
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
 export default function Accuracy() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-4xl font-bold">How accurate is the phone?</h1>
+    <Scene id="accuracy" width="max-w-3xl"><div className="px-4 py-8 sm:px-8">
+      <h1 className="text-3xl font-bold">How accurate is the phone?</h1>
       <p className="mt-3 text-lg text-muted">The scores come from the helper&apos;s count and the stopwatch, exactly as in the CDC sheets. The phone is an assistant: it counts stands and watches for foot movement. Here is how well it does that, measured on public data.</p>
 
       <h2 className="mt-10 border-t-2 border-ink pt-4 text-2xl font-bold">Detecting sit-to-stand and stand-to-sit</h2>
@@ -46,6 +47,6 @@ export default function Accuracy() {
         <li>CDC. Older Adult Falls Data. <a className="break-all text-act underline" href="https://www.cdc.gov/falls/data-research/facts-stats/index.html">cdc.gov/falls</a></li>
         <li>Reyes-Ortiz J, Anguita D, Oneto L, Parra X (2015). Smartphone-Based Recognition of Human Activities and Postural Transitions. UCI Machine Learning Repository. <a className="break-all text-act underline" href="https://doi.org/10.24432/C54G7M">doi:10.24432/C54G7M</a></li>
       </ol>
-    </div>
+    </div></Scene>
   );
 }

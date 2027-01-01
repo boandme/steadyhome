@@ -53,8 +53,8 @@ export default function History() {
   const y = (v: number) => T + (1 - v / ymax) * (H - T - B);
   const cut = pts.length ? pts[pts.length - 1].cutoff : null;
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 ref={titleRef} tabIndex={-1} className="text-4xl font-bold focus:outline-none">{example ? "Example progress" : shared ? "Shared progress" : "My progress"}</h1>
+    <div className="px-4 py-6 sm:px-8">
+      <h1 ref={titleRef} tabIndex={-1} className="text-3xl font-bold focus:outline-none">{example ? "Example progress" : shared ? "Shared progress" : "My progress"}</h1>
       {example
         ? <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-y-2 border-ink py-2"><p>Made-up checks for a 76-year-old woman doing strength and balance exercise, to show what this page looks like after a few months. Nothing here is saved.</p><button className="btn btn-plain" onClick={() => { setExample(false); setShared(false); setH([]); setRefocus((n) => n + 1); }}>Back to my progress</button></div>
         : shared

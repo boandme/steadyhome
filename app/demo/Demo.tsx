@@ -80,8 +80,8 @@ export default function Demo() {
   const y = (v: number) => T + (1 - Math.min(v, ymax) / ymax) * (H - T - B);
   const trans = rec.labels.filter((l) => l.act === 7 || l.act === 8);
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-4xl font-bold">See the sensor at work</h1>
+    <div className="px-4 py-6 sm:px-8">
+      <h1 className="text-3xl font-bold">See the sensor at work</h1>
       <p className="mt-2 max-w-3xl text-muted">A real recording from a public research dataset: a volunteer with a phone on the waist stands, sits down, sits, then stands up again. This volunteer was held out when the detector was tuned. Press play to run SteadyHome&apos;s detector on it, sample by sample, exactly as it runs on a phone.</p>
       <div className="sheet mt-6 p-4 sm:p-6">
         <div className="no-print mb-3 flex flex-wrap items-center gap-3">

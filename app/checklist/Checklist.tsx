@@ -8,8 +8,8 @@ export default function Checklist() {
   const [a, setA] = useState<ChecklistAnswers>({});
   const r = checklistScore(a);
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="checklist-title text-4xl font-bold">Check your risk for falling</h1>
+    <div className="px-4 py-6 sm:px-8">
+      <h1 className="checklist-title text-3xl font-bold">Check your risk for falling</h1>
       <p className="checklist-intro mt-3 max-w-2xl text-lg">Twelve statements from the CDC&apos;s Stay Independent brochure. Answer yes or no for each; it takes about two minutes and needs no helper. A score of {CHECKLIST_LINE} or more means you may be at risk for falling.</p>
       <ol className="sheet checklist mt-6 divide-y-2 divide-rule p-4 sm:p-6">
         {CHECKLIST.map((q, n) => (

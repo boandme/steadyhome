@@ -24,9 +24,9 @@ export default function ActivityPlan() {
   const week = weekFor(level);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="px-4 py-6 sm:px-8">
       <div className="no-print">
-        <h1 className="text-4xl font-bold">After the check: a first week of activity</h1>
+        <h1 className="text-3xl font-bold">After the check: a first week of activity</h1>
         <p className="mt-2 max-w-3xl text-muted">
           Activity that works strength and balance together is what reduces falls in older adults; walking alone at an easy pace does not seem to (Physical Activity Guidelines, p. {SOURCE_PAGES.falls}). This week follows the guidelines and is matched to the check&apos;s result. Print it, keep it on the fridge, and tick each day.
         </p>

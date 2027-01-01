@@ -9,6 +9,7 @@ import { STATIONS, lastCheckDone, type StationId } from "@/lib/stations";
   Wall #0e4a50 (deep teal), floor #efe9dc (pale), floor tape #f2c230 (yellow: lines on the floor, the current step),
   helper #c2551c (warm, only for the helper). Every object that is a station is a link with its own name.
 */
+const LABELS: Record<StationId, string> = {"sensor": "Phone", "accuracy": "Accuracy", "balance": "Balance", "fridge": "Fridge", "progress": "Calendar", "chair": "Chair", "walk": "Hallway", "questions": "Door note", "checklist": "List"};
 const WALL = "#0e4a50", WALL_DARK = "#0a3a3f", FLOOR = "#efe9dc", TAPE = "#f2c230", INK = "#12181b", HELPER = "#c2551c", WOOD = "#8a5a35", PAPER = "#ffffff";
 
 function Tick({ x, y }: { x: number; y: number }) {
@@ -45,7 +46,7 @@ export function Room({ current, compact = false, half, className = "", style }: 
   const station = (id: StationId, children: React.ReactNode) => {
     const s = name(id);
     return (
-      <Link href={href(id)} className="station" aria-label={`${s.object}: ${s.name}${done[id] ? ", done in your last check" : ""}`} aria-current={current === id ? "location" : undefined}>
+      <Link href={href(id)} className="station" aria-label={`${LABELS[id]}. ${s.object}: ${s.name}${done[id] ? ", done in your last check" : ""}`} aria-current={current === id ? "location" : undefined}>
         {children}
       </Link>
     );
@@ -131,7 +132,6 @@ export function Room({ current, compact = false, half, className = "", style }: 
         <rect x="920" y="664" width="660" height="150" fill="transparent" />
         <rect x="960" y="742" width="560" height="16" fill={TAPE} stroke={INK} strokeWidth="2" />
         <rect x="956" y="720" width="12" height="60" fill={INK} /><rect x="1512" y="720" width="12" height="60" fill={INK} />
-        <text x="1240" y="722" textAnchor="middle" fontSize="26" fontWeight="700" fill={INK} aria-hidden="true">10 feet</text>
         <L x={1240} y={850} text="Hallway" done={done.walk} />
         {done.walk && <Tick x={1400} y={838} />}
       </g>)}
@@ -142,7 +142,6 @@ export function Room({ current, compact = false, half, className = "", style }: 
         <rect x="1362" y="196" width="176" height="180" fill="none" stroke={INK} strokeWidth="3" />
         <circle cx="1524" cy="430" r="10" fill={INK} />
         <rect x="1386" y="230" width="128" height="120" fill={PAPER} stroke={INK} strokeWidth="3" transform="rotate(2 1450 290)" />
-        <text x="1450" y="300" textAnchor="middle" fontSize="64" fontWeight="700" fill={INK} aria-hidden="true">3?</text>
         <L x={1450} y={146} text="Door note" done={done.questions} />
         {done.questions && <Tick x={1540} y={200} />}
       </g>)}
@@ -155,6 +154,11 @@ export function Room({ current, compact = false, half, className = "", style }: 
         <rect x="1272" y="142" width="26" height="14" fill={INK} />
         {!compact && <L x={1285} y={half ? 70 : 118} text="List" />}
       </g>)}
+      {/* words drawn in the picture, kept outside the links so each link's name is its label */}
+      <g aria-hidden="true" pointerEvents="none">
+        <text x="1240" y="722" textAnchor="middle" fontSize="26" fontWeight="700" fill={INK}>10 feet</text>
+        <text x="1450" y="300" textAnchor="middle" fontSize="64" fontWeight="700" fill={INK} transform="rotate(2 1450 290)">3?</text>
+      </g>
     </svg>
   );
 }

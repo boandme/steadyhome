@@ -15,7 +15,7 @@ export function HouseBar() {
     <header className="no-print bg-wall text-white">
       <nav aria-label="Where you are" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
         <Link href="/" className="flex min-h-12 items-center gap-3 font-bold underline-offset-4 hover:underline"><Logo /><span>Back to the room</span></Link>
-        <p className="text-[18px]"><span className="sr-only">You are at: </span><span aria-hidden="true">You are at </span><span className="tape inline-block px-2 font-bold">{check ? "The check" : here ? `${here.object}: ${here.name}` : "SteadyHome"}</span></p>
+        {(check || !here) && <p className="text-[18px]"><span className="sr-only">You are at: </span><span aria-hidden="true">You are at </span><span className="tape inline-block px-2 font-bold">{check ? "The check" : "SteadyHome"}</span></p>}
       </nav>
     </header>
   );
