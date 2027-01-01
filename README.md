@@ -12,6 +12,17 @@ validated on a public research dataset.
 Who it is for: older adults doing the check at home with a family member or caregiver, and the physical therapists
 and fall-prevention programs who want checks repeated between visits.
 
+The house is the menu. The first screen is a side view of a room at home, drawn as one flat SVG: the door note is
+the three questions, the chair the 30-second chair stand, the counter the balance test, the clear strip of hallway
+the walking test, the fridge door the week plan, the calendar your progress. Parts done in your last check are
+ticked in the room, and the same parts are listed in words underneath for anyone who prefers a list or uses a
+screen reader. The check itself runs as large-print cards held at arm's length: one drawing, one short sentence and
+one button the width of the screen, with the helper's part always at the bottom in its own colour. While a test is
+timed, the timer is the whole screen and the helper's button fills its lower part. The printed summary stays a plain
+sheet on white.
+
+![The home page: a room at home where each object is a part of the check](docs/screenshots/01-landing.png)
+
 ![The summary sheet for the doctor](docs/screenshots/05-summary.png)
 
 ![A first week of activity matched to the result](docs/screenshots/06-activity-plan.png)

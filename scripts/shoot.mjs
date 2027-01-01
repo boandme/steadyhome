@@ -17,9 +17,10 @@ await page.getByLabel("Age").fill("74");
 await page.getByLabel("Sex (for the CDC score table)").selectOption("female");
 await page.getByText("I will stand right next to them").click();
 await page.getByRole("button", { name: "Next: three questions" }).click();
-for (const [i, v] of [[0, "No"], [1, "Yes"], [2, "Yes"]]) await page.locator("fieldset").nth(i).getByRole("button", { name: v }).click();
+// one question at a time: answering moves on to the next
+for (const v of ["No", "Yes", "Yes"]) { await page.getByRole("button", { name: v, exact: true }).click(); await page.waitForTimeout(150); }
 
-await page.getByRole("button", { name: "Next: chair stand" }).click();
+
 await page.getByRole("button", { name: /Start: 3, 2, 1/ }).click();
 await page.waitForTimeout(3300);
 for (let k = 0; k < 6; k++) { await page.keyboard.press("Space"); await page.waitForTimeout(1900); }
@@ -59,6 +60,8 @@ await m.getByLabel("Sex (for the CDC score table)").selectOption("female");
 await m.getByText("I will stand right next to them").click();
 await m.getByRole("button", { name: "Next: three questions" }).click();
 await m.screenshot({ path: `${out}/10-mobile.png` });
+await m.goto(URL); await m.waitForTimeout(600);
+await m.screenshot({ path: `${out}/11-mobile-home.png` });
 await page.goto(`${URL}/history`); await page.waitForTimeout(500);
 // activity plan as a first visit sees it (no saved check), from the result question down
 const cold = await (await browser.newContext({ viewport: { width: 1500, height: 1000 } })).newPage();
