@@ -85,8 +85,8 @@ export default function History() {
               <div ref={box} className="mt-2"><svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block max-w-none" role="img" aria-label="Chair stands over time">
                 {[0, 5, 10, 15, 20].filter((v) => v <= ymax).map((v) => <g key={v}><line x1={L} x2={W - 10} y1={y(v)} y2={y(v)} stroke="#e3e8ef" /><text x={L - 6} y={y(v) + 4} textAnchor="end" fontSize="14" fill="#454b54">{v}</text></g>)}
                 {cut !== null && <g><line x1={L} x2={W - 10} y1={y(cut)} y2={y(cut)} stroke="#9b1c1c" strokeDasharray="6 4" /></g>}
-                <path d={pts.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.usedArms ? 0 : p.chairStands!)}`).join(" ")} fill="none" stroke="#1f4fa3" strokeWidth={2.5} />
-                {pts.map((p, i) => <g key={i}><circle cx={x(i)} cy={y(p.usedArms ? 0 : p.chairStands!)} r={6} fill="#1f4fa3" stroke="#fff" strokeWidth={2} /><text x={x(i)} y={y(p.usedArms ? 0 : p.chairStands!) - 12} textAnchor="middle" fontSize="15" fontWeight={600}>{p.usedArms ? 0 : p.chairStands}</text><text x={x(i)} y={H - 14} textAnchor="middle" fontSize="14" fill="#454b54">{new Date(p.at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</text></g>)}
+                <path d={pts.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.usedArms ? 0 : p.chairStands!)}`).join(" ")} fill="none" stroke="#0e4a50" strokeWidth={2.5} />
+                {pts.map((p, i) => <g key={i}><circle cx={x(i)} cy={y(p.usedArms ? 0 : p.chairStands!)} r={6} fill="#0e4a50" stroke="#fff" strokeWidth={2} /><text x={x(i)} y={y(p.usedArms ? 0 : p.chairStands!) - 12} textAnchor="middle" fontSize="15" fontWeight={600}>{p.usedArms ? 0 : p.chairStands}</text><text x={x(i)} y={H - 14} textAnchor="middle" fontSize="14" fill="#454b54">{new Date(p.at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</text></g>)}
               </svg></div>
             </section>
           )}

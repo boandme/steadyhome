@@ -6,7 +6,7 @@ import { TransitionDetector } from "@/lib/detector";
 type Rec = { source: string; fs: number; mg: number[][]; labels: { act: number; start: number; end: number }[] };
 const ACT: Record<number, { name: string; color: string }> = {
   4: { name: "Sitting", color: "#e3f1e9" }, 5: { name: "Standing", color: "#eef2f6" },
-  7: { name: "Stand-to-sit", color: "#fde3c8" }, 8: { name: "Sit-to-stand", color: "#fde3c8" },
+  7: { name: "Stand-to-sit", color: "#fbe7a1" }, 8: { name: "Sit-to-stand", color: "#fbe7a1" },
 };
 
 export default function Demo() {
@@ -101,11 +101,11 @@ export default function Demo() {
           <text x={W - 14} y={y(2) - 5} textAnchor="end" fontSize="14" fill="#454b54">trigger level</text>
           {[0, 2, 4, 6].map((v) => <text key={v} x={L - 6} y={y(v) + 4} textAnchor="end" fontSize="14" fill="#454b54">{v}</text>)}
           {full && <path d={full.sc.map((v, i) => `${i ? "L" : "M"}${x(i * 5).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#9aa6b8" strokeWidth={1.5} strokeDasharray="3 3" />}
-          {full && pos === 0 && full.ev.map((e) => <circle key={`f${e}`} cx={x(e)} cy={y(Math.min(5.6, full.sc[Math.floor(e / 5)] ?? 3))} r={7} fill="#fff" stroke="#1f4fa3" strokeWidth={2.5} />)}
-          <path d={scores.map((v, i) => `${i ? "L" : "M"}${x(i * 5).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#1f4fa3" strokeWidth={2} />
-          {events.map((e) => <g key={e}><circle cx={x(e)} cy={y(Math.min(5.6, scores[Math.floor(e / 5)] ?? 3))} r={8} fill="#1f4fa3" stroke="#fff" strokeWidth={2} /></g>)}
+          {full && pos === 0 && full.ev.map((e) => <circle key={`f${e}`} cx={x(e)} cy={y(Math.min(5.6, full.sc[Math.floor(e / 5)] ?? 3))} r={7} fill="#fff" stroke="#0e4a50" strokeWidth={2.5} />)}
+          <path d={scores.map((v, i) => `${i ? "L" : "M"}${x(i * 5).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#0e4a50" strokeWidth={2} />
+          {events.map((e) => <g key={e}><circle cx={x(e)} cy={y(Math.min(5.6, scores[Math.floor(e / 5)] ?? 3))} r={8} fill="#0e4a50" stroke="#fff" strokeWidth={2} /></g>)}
         </svg></div>
-        <p className="mt-2 text-[16px] text-muted">Shaded bands are the dataset&apos;s own labels (orange = a real stand or sit). Dashed gray line = the detector&apos;s score over the whole recording; press play to trace it live in blue. Open circles = where the detector fires over the whole recording; filled blue dots = detections as the playback reaches them.</p>
+        <p className="mt-2 text-[16px] text-muted">Shaded bands are the dataset&apos;s own labels (yellow = a real stand or sit). Dashed gray line = the detector&apos;s score over the whole recording; press play to trace it live in dark teal. Open circles = where the detector fires over the whole recording; filled dark teal dots = detections as the playback reaches them.</p>
         {full && <p className="mt-3 text-[18px]"><strong>Result:</strong> the detector found {full.ev.filter((e) => trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} of the {trans.length} real transitions, with {full.ev.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} false alarms, in a volunteer it was never tuned on. During a real check, the helper&apos;s count still goes on the sheet; the phone is a second opinion.</p>}
         <table className="mt-4 w-full max-w-md text-left">
           <caption className="sr-only">Detector tally</caption>

@@ -541,7 +541,7 @@ function Glance({ stands, cutoff, times }: { stands: number | null; cutoff: numb
         <p className="mt-1 text-[16px]">{stands === null ? <span className="text-2xl font-bold">Not done</span> : <span className="num text-2xl font-bold">{stands}</span>}{stands !== null && cutoff !== null && <span className="text-muted"> stands; the CDC line is <span className="num">{cutoff}</span></span>}</p>
         <svg viewBox="0 0 300 30" className="mt-1 block h-auto w-full">
           <rect x="0" y="8" width="300" height="20" fill="#e9eef4" />
-          {stands !== null && <rect x="0" y="8" width={Math.max(4, (stands / max) * 300)} height="20" fill={cutoff !== null && stands < cutoff ? "#9b1c1c" : "#1f4fa3"} />}
+          {stands !== null && <rect x="0" y="8" width={Math.max(4, (stands / max) * 300)} height="20" fill={cutoff !== null && stands < cutoff ? "#9b1c1c" : "#0e4a50"} />}
           {cutoff !== null && <rect x={(cutoff / max) * 300 - 1.5} y="2" width="3" height="28" fill="#15171a" />}
         </svg>
       </div>

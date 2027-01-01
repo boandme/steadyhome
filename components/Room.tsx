@@ -116,7 +116,7 @@ export function Room({ current, compact = false, half, className = "", style }: 
         <rect x="1100" y="498" width="22" height="142" fill={WOOD} stroke={INK} strokeWidth="4" />
         <rect x="956" y="330" width="14" height="120" fill={WOOD} stroke={INK} strokeWidth="3" />
         <L x={1030} y={276} text="Chair" done={done.chair} />
-        {done.chair && <Tick x={1150} y={440} />}
+        {done.chair && <Tick x={1040} y={420} />}
       </g>)}
 
       {/* the helper, standing by the chair */}
