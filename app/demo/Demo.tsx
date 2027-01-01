@@ -2,6 +2,8 @@
 import { apiFetch, BASE_PATH } from "@/lib/api-client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TransitionDetector } from "@/lib/detector";
+import { ACT_NAMES, isTransition, labelAt, poseFor } from "@/lib/replay";
+import { Volunteer } from "@/components/Figure";
 
 type Rec = { source: string; fs: number; mg: number[][]; labels: { act: number; start: number; end: number }[] };
 const ACT: Record<number, { name: string; color: string }> = {
@@ -17,6 +19,7 @@ export default function Demo() {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(4);
   const [server, setServer] = useState<string | null>(null);
+  const lastPose = useRef<"sit" | "stand">("stand");
   const det = useRef<TransitionDetector | null>(null);
   const raf = useRef(0);
   // Draw at the real on-screen width so chart text stays at 14 px and the whole recording is in view on phones.
@@ -83,15 +86,30 @@ export default function Demo() {
     <div className="px-4 py-6 sm:px-8">
       <h1 className="text-3xl font-bold">See the sensor at work</h1>
       <p className="mt-2 max-w-3xl text-muted">A real recording from a public research dataset: a volunteer with a phone on the waist stands, sits down, sits, then stands up again. This volunteer was held out when the detector was tuned. Press play to run SteadyHome&apos;s detector on it, sample by sample, exactly as it runs on a phone.</p>
-      <div className="sheet mt-6 p-4 sm:p-6">
+      <div className="sheet sensor mt-6 p-4 sm:p-6">
         <div className="no-print mb-3 flex flex-wrap items-center gap-3">
           <button className="btn btn-primary" onClick={() => (pos >= N ? (reset(), setTimeout(() => setPlaying(true), 50)) : setPlaying(!playing))}>{playing ? "Pause" : pos >= N ? "Replay" : pos > 0 ? "Resume" : "Play"}</button>
+          <button className="btn btn-plain" onClick={reset}>Reset</button>
           <label className="flex items-center gap-2 text-[16px]">Speed
             <select className="field mt-0 w-auto" value={speed} onChange={(e) => setSpeed(Number(e.target.value))}><option value={1}>1×</option><option value={4}>4×</option><option value={10}>10×</option></select>
           </label>
-          <button className="btn btn-plain" onClick={reset}>Reset</button>
           <span className="text-[16px] text-muted"><span className="num">{(pos / rec.fs).toFixed(1)}</span> s of <span className="num">{(N / rec.fs).toFixed(0)}</span> s</span>
         </div>
+        {(() => {
+          const here = labelAt(rec.labels, Math.min(pos, N - 1));
+          const pose = poseFor(here, lastPose.current); lastPose.current = pose;
+          const moving = isTransition(here);
+          return (
+            <div className="mb-4 flex items-end gap-4">
+              <Volunteer pose={pose} moving={moving} />
+              <p className="pb-2 text-[18px] sm:text-[21px]">
+                <span className="block text-[16px] text-muted">At <span className="num">{(pos / rec.fs).toFixed(1)}</span> s the dataset says</span>
+                <strong className={`whitespace-nowrap ${moving ? "tape-mark" : ""}`}>{here ? ACT_NAMES[here.act] ?? "Moving" : "Between labels"}</strong>
+                {moving && <span className="block text-[16px]">a real {here!.act === 8 ? "stand" : "sit"}: the phone should count it</span>}
+              </p>
+            </div>
+          );
+        })()}
         <div ref={box}><svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block max-w-none" role="img" aria-label="Detector score over time with labelled activities and detected transitions">
           {rec.labels.map((l, i) => (
             <g key={i}><rect x={x(l.start)} y={T} width={x(l.end) - x(l.start)} height={H - T - B} fill={ACT[l.act]?.color ?? "#fff"} />
@@ -103,10 +121,15 @@ export default function Demo() {
           {full && <path d={full.sc.map((v, i) => `${i ? "L" : "M"}${x(i * 5).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#9aa6b8" strokeWidth={1.5} strokeDasharray="3 3" />}
           {full && pos === 0 && full.ev.map((e) => <circle key={`f${e}`} cx={x(e)} cy={y(Math.min(5.6, full.sc[Math.floor(e / 5)] ?? 3))} r={7} fill="#fff" stroke="#0e4a50" strokeWidth={2.5} />)}
           <path d={scores.map((v, i) => `${i ? "L" : "M"}${x(i * 5).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#0e4a50" strokeWidth={2} />
+          {pos > 0 && <line x1={x(pos)} x2={x(pos)} y1={T} y2={H - B} stroke="#12181b" strokeWidth={2} />}
           {events.map((e) => <g key={e}><circle cx={x(e)} cy={y(Math.min(5.6, scores[Math.floor(e / 5)] ?? 3))} r={8} fill="#0e4a50" stroke="#fff" strokeWidth={2} /></g>)}
         </svg></div>
-        <p className="mt-2 text-[16px] text-muted">Shaded bands are the dataset&apos;s own labels (yellow = a real stand or sit). Dashed gray line = the detector&apos;s score over the whole recording; press play to trace it live in dark teal. Open circles = where the detector fires over the whole recording; filled dark teal dots = detections as the playback reaches them.</p>
-        {full && <p className="mt-3 text-[18px]"><strong>Result:</strong> the detector found {full.ev.filter((e) => trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} of the {trans.length} real transitions, with {full.ev.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} false alarms, in a volunteer it was never tuned on. During a real check, the helper&apos;s count still goes on the sheet; the phone is a second opinion.</p>}
+        <ul className="mt-3 grid gap-x-6 gap-y-2 text-[16px] sm:grid-cols-2" aria-label="How to read the chart">
+          <li className="flex items-start gap-3"><svg width="28" height="20" aria-hidden="true" className="mt-1 shrink-0"><rect width="28" height="20" fill="#fbe7a1" /></svg><span>Yellow band: the dataset&apos;s own label for a real stand or sit (other shaded bands: standing, sitting)</span></li>
+          <li className="flex items-start gap-3"><svg width="28" height="20" aria-hidden="true" className="mt-1 shrink-0"><line x1="0" x2="28" y1="10" y2="10" stroke="#9aa6b8" strokeWidth="2" strokeDasharray="3 3" /></svg><span>Dashed gray line: the detector&apos;s score over the whole recording; press play to trace it live in dark teal</span></li>
+          <li className="flex items-start gap-3"><svg width="28" height="20" aria-hidden="true" className="mt-1 shrink-0"><circle cx="14" cy="10" r="7" fill="#fff" stroke="#0e4a50" strokeWidth="2.5" /></svg><span>Open circle: where the detector fires over the whole recording</span></li>
+          <li className="flex items-start gap-3"><svg width="28" height="20" aria-hidden="true" className="mt-1 shrink-0"><circle cx="14" cy="10" r="8" fill="#0e4a50" /></svg><span>Filled dark teal dot: a detection as the playback reaches it; the black upright line is the playhead</span></li>
+        </ul>        {full && <p className="mt-3 text-[18px]"><strong>Result:</strong> the detector found {full.ev.filter((e) => trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} of the {trans.length} real transitions, with {full.ev.filter((e) => !trans.some((t) => e >= t.start - rec.fs && e <= t.end + rec.fs)).length} false alarms, in a volunteer it was never tuned on. During a real check, the helper&apos;s count still goes on the sheet; the phone is a second opinion.</p>}
         <table className="mt-4 w-full max-w-md text-left">
           <caption className="sr-only">Detector tally</caption>
           <tbody>

@@ -116,3 +116,25 @@ export function Hallway() {
     </svg>
   );
 }
+
+/**
+  The volunteer of the sensor replay, drawn at the playhead: sitting or standing as the dataset's own label says, with the
+  phone on the waist. The floor tape turns yellow during a real transition. Nothing animates by itself: the picture only
+  changes when the playback moves, so it is the same under reduced motion.
+*/
+export function Volunteer({ pose, moving }: { pose: "sit" | "stand"; moving: boolean }) {
+  const PHONE = "#8fc3c6";
+  return (
+    <svg viewBox="0 0 230 240" className="block h-32 w-auto shrink-0 sm:h-48" aria-hidden="true">
+      <rect x="0" y="0" width="230" height="208" fill={SHIRT} />
+      <Floor w={230} />
+      <rect x="0" y="210" width="230" height="10" fill={moving ? TAPE : FLOOR} />
+      <Chair />
+      {pose === "sit" ? (
+        <g><Sitting /><rect x="84" y="112" width="10" height="18" rx="2" fill={PHONE} stroke={INK} strokeWidth="2.5" /></g>
+      ) : (
+        <g><Standing /><rect x="138" y="84" width="10" height="18" rx="2" fill={PHONE} stroke={INK} strokeWidth="2.5" /></g>
+      )}
+    </svg>
+  );
+}
