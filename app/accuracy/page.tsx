@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import v from "@/data/validation.json";
 import { Scene } from "@/components/Scene";
+import { Tally } from "@/components/Tally";
+import { splicedCounts, tallies } from "@/lib/accuracy";
 
 export const metadata: Metadata = { title: "Accuracy · SteadyHome" };
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+const t = tallies(v.test);
+const sp = splicedCounts(v.spliced);
 
 export default function Accuracy() {
   return (
@@ -21,11 +25,25 @@ export default function Accuracy() {
         ))}
         </tbody>
       </table>
+      <div className="mt-6 grid gap-8 sm:grid-cols-2">
+        <Tally marks={t.truth} title={`Every real sit or stand: ${v.test.transitions}`}
+          label={`${v.test.transitions} marks, one per real transition: ${v.test.tp} found by the phone, ${v.test.fn} missed.`}
+          legend={[{ m: "found", text: `Found: ${v.test.tp}` }, { m: "missed", text: `Missed: ${v.test.fn}` }]} />
+        <Tally marks={t.detections} title={`Everything the phone reported: ${t.detections.length}`}
+          label={`${t.detections.length} marks, one per detection: ${v.test.tp} real transitions, ${v.test.fp} false alarms.`}
+          legend={[{ m: "real", text: `Real: ${v.test.tp}` }, { m: "false", text: `False alarm: ${v.test.fp}` }]} />
+      </div>
       <p className="mt-3 text-[16px] text-muted">Tuning volunteers: {pct(v.dev.recall)} found, {pct(v.dev.precision)} real. Median timing error of a found transition: {v.test.timingMedianAbsS.toFixed(2)} s on the held-out volunteers ({v.dev.timingMedianAbsS.toFixed(2)} s on the tuning ones). Settings chosen: tilt {v.params.tilt}°, movement {v.params.move} g, slow gravity filter {v.params.tau_s} s.</p>
 
       <h2 className="mt-10 border-t-2 border-ink pt-4 text-2xl font-bold">Back-to-back repetitions: weaker</h2>
       <p className="mt-2">The dataset has single transitions with pauses between them, not a 30-second test. As a stress test I spliced real stand-ups and sit-downs from the held-out volunteers into continuous sequences of {v.spliced.repsTested.slice(0, -1).join(", ")} and {v.spliced.repsTested.at(-1)} repetitions ({v.spliced.trials} sequences). The phone counted exactly right in {pct(v.spliced.exact)} and within one stand in {pct(v.spliced.within1)}, and it tended to undercount (average {String(v.spliced.meanError).replace("-", "−")} stands). The spliced movements are slower than a real test (about {v.spliced.meanSecondsPerRep} s per repetition), and splicing adds artefacts, so this is a rough check, not a measurement.</p>
-      <p className="mt-2 font-semibold">That is why the helper&apos;s count is the score, and the app says so when the two counts disagree.</p>
+      <div className="mt-6 grid gap-6 sm:grid-cols-2 sm:items-end">
+        <Tally marks={[...Array(sp.exact).fill("exact"), ...Array(sp.offByOne).fill("one"), ...Array(sp.offByMore).fill("more")]}
+          title={`The ${v.spliced.trials} spliced sequences`}
+          label={`${v.spliced.trials} marks, one per sequence: ${sp.exact} counted exactly, ${sp.offByOne} off by one stand, ${sp.offByMore} off by more.`}
+          legend={[{ m: "exact", text: `Counted exactly: ${sp.exact}` }, { m: "one", text: `Off by one stand: ${sp.offByOne}` }, { m: "more", text: `Off by more: ${sp.offByMore}` }]} />
+        <p className="border-l-8 border-tape pl-4 text-xl font-semibold">That is why the helper&apos;s count is the score, and the app says so when the two counts disagree.</p>
+      </div>
 
       <h2 className="mt-10 border-t-2 border-ink pt-4 text-2xl font-bold">Limits</h2>
       <ul className="mt-2 list-disc space-y-2 pl-5">
