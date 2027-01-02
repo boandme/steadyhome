@@ -43,7 +43,7 @@ const MORE: Record<string, React.ReactNode> = {
   checklist: (<g><rect x="11" y="6" width="26" height="38" fill="#8a5a35" stroke={INK} strokeWidth="1.5" /><rect x="14" y="11" width="20" height="30" fill="#fff" /><rect x="19" y="3" width="10" height="6" fill={INK} />
     {[17, 23, 29, 35].map((y) => <line key={y} x1="17" x2="31" y1={y} y2={y} stroke={INK} strokeWidth="1.8" />)}</g>),
 };
-const PART_OF: Record<string, number> = { questions: 1, chair: 2, balance: 3, walk: 4, fridge: 5 };
+const PART_OF: Record<string, number> = { start: 0, questions: 1, chair: 2, balance: 3, walk: 4, fridge: 5 };
 export function StationIcon({ id, className = "h-12 w-12" }: { id: string; className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={`shrink-0 ${className}`} aria-hidden="true">

@@ -1,5 +1,5 @@
 "use client";
-import { Route } from "@/components/Route";
+import { Route, StationIcon } from "@/components/Route";
 import { apiFetch, BASE_PATH } from "@/lib/api-client";
 import { recheckDate, recheckIcs } from "@/lib/reminder";
 import { useEffect, useRef, useState } from "react";
@@ -240,7 +240,18 @@ export default function Check() {
       {step === 0 && (
         <section className={card}>
            <div className="grid gap-5 p-5 sm:p-8 lg:grid-cols-[minmax(0,2fr)_3fr] lg:items-start lg:gap-10">
-            <div className="flex justify-center lg:pt-2"><HelperFigure /></div>
+            <div className="flex flex-col items-center lg:pt-2">
+              <HelperFigure />
+              {/* on wide screens, what to have ready fills the column under the drawing (the same facts are in the steps) */}
+              <div className="mt-8 hidden w-full max-w-xs lg:block">
+                <p className="font-bold">What you need</p>
+                <ul className="mt-3 space-y-4">
+                  <li className="flex items-center gap-4"><StationIcon id="chair" /><span>A sturdy chair without arms, against a wall</span></li>
+                  <li className="flex items-center gap-4"><StationIcon id="start" /><span>A helper standing right next to you</span></li>
+                  <li className="flex items-center gap-4"><StationIcon id="walk" /><span>For the walking test: a mark 10 feet (3 m) away</span></li>
+                </ul>
+              </div>
+            </div>
             <div className="min-w-0 space-y-5">
             <h1 className="text-2xl font-bold sm:text-3xl">Before you start</h1>
             <p className="text-2xl">Put a sturdy chair without arms against a wall.</p>
@@ -557,7 +568,7 @@ function Glance({ stands, cutoff, times }: { stands: number | null; cutoff: numb
             const h = t === null ? 0 : Math.min(1, t / 10);
             return (
               <div key={b.n} className="text-center">
-                <svg viewBox="0 0 40 48" className="mx-auto block h-12 w-10">
+                <svg viewBox="0 0 40 48" className="mx-auto block h-20 w-16">
                   <rect x="12" y="0" width="16" height="48" fill="#e9eef4" />
                   <rect x="12" y={48 - h * 48} width="16" height={h * 48} fill={t !== null && t >= 10 ? "#1e6b3a" : "#9b1c1c"} />
                 </svg>
