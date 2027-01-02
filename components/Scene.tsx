@@ -44,7 +44,7 @@ function Drawing({ id }: { id: StationId }) {
 /** The frame the page's content sits in: the object's own surface around a white sheet. */
 const FRAMES: Partial<Record<StationId, string>> = {
   fridge: "rounded-[14px] border-[3px] border-ink bg-[#e6e9e8] p-1.5 sm:p-8 sm:pl-16 relative",
-  progress: "border-[3px] border-ink bg-sheet border-t-[28px] border-t-wall-dark",
+  progress: "border-[3px] border-ink bg-sheet border-t-[28px] border-t-wall-dark relative",
   checklist: "border-[10px] sm:border-[14px] border-[#8a5a35] bg-sheet outline outline-[3px] outline-ink relative",
   accuracy: "border-[10px] border-ink bg-sheet",
   sensor: "border-[3px] border-ink bg-[#d9d2c3] p-3 sm:p-6 border-t-[18px] border-t-[#f7f3ea]",
@@ -64,6 +64,7 @@ export function Scene({ id, children, width = "max-w-5xl" }: { id: StationId | "
       <div className={`mx-auto ${width} px-2 pt-6 sm:px-4 print:p-0`}>
         <div className={`${frame} print:border-0 print:bg-white print:p-0 print:outline-0`}>
           {id === "fridge" && <span aria-hidden="true" className="absolute top-10 left-5 hidden h-48 w-3 bg-ink sm:block print:hidden" />}
+          {id === "progress" && <span aria-hidden="true" className="absolute -top-[17px] inset-x-6 flex justify-between sm:inset-x-10 print:hidden">{Array.from({ length: 10 }, (_, i) => <span key={i} className={`h-[36px] w-[12px] rounded-full border-[3px] border-ink bg-sheet ${i % 2 ? "hidden sm:block" : ""}`} />)}</span>}
           {id === "checklist" && <span aria-hidden="true" className="absolute -top-6 left-1/2 h-7 w-28 -translate-x-1/2 bg-ink print:hidden" />}
           <div className={id === "fridge" || id === "sensor" ? "border-2 border-ink bg-sheet" : ""}>{children}</div>
         </div>

@@ -7,6 +7,18 @@ import { encodeHistory, exampleHistory, readSharedHash } from "@/lib/sharehistor
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
+/** One check as a torn-off leaf of the wall calendar: month on the dark band, the day large, the year under it. Drawn only; the date is also in words beside it. */
+function Leaf({ iso, small = false }: { iso: string; small?: boolean }) {
+  const d = new Date(iso);
+  return (
+    <span aria-hidden="true" className={`leaf inline-flex shrink-0 flex-col items-center border-2 border-ink bg-white text-center leading-none print:hidden ${small ? "w-[64px]" : "w-[76px]"}`}>
+      <span className="block w-full bg-wall-dark py-1 text-[15px] font-bold tracking-wide text-white uppercase">{d.toLocaleDateString(undefined, { month: "short" })}</span>
+      <span className={`num block pt-1 font-bold ${small ? "text-[28px]" : "text-[34px]"}`}>{d.getDate()}</span>
+      <span className="num block pb-1 text-[14px]">{d.getFullYear()}</span>
+    </span>
+  );
+}
+
 type Entry = { at: string; age: number; sex: string; chairStands: number | null; usedArms: boolean; balance: (number | null)[]; tug?: number | null; flags: number; cutoff: number | null; answers: Record<string, boolean | null> };
 
 export default function History() {
@@ -73,13 +85,13 @@ export default function History() {
       ) : (
         <>
           {summary.length > 0 && (
-            <section className="sheet mt-6 p-4 sm:p-6" aria-label="What changed">
+            <section className="cal sheet mt-6 p-4 max-sm:px-0 sm:border-l-[12px] sm:border-l-tape sm:p-6" aria-label="What changed">
               <h2 className="text-xl font-bold">What changed</h2>
               <ul className="mt-2 list-disc space-y-2 pl-6">{summary.map((t) => <li key={t}>{t}</li>)}</ul>
             </section>
           )}
           {pts.length > 0 && (
-            <section className="sheet mt-6 p-4 sm:p-6">
+            <section className="cal sheet mt-6 p-4 max-sm:px-0 sm:p-6">
               <h2 className="text-xl font-semibold">Chair stands in 30 seconds</h2>
               {cut !== null && <p className="text-[16px] text-muted">Red dashed line: the CDC line for this age ({cut}). Under it is below average.</p>}
               <div ref={box} className="mt-2"><svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block max-w-none" role="img" aria-label="Chair stands over time">
@@ -90,15 +102,18 @@ export default function History() {
               </svg></div>
             </section>
           )}
-          <section className="sheet mt-6 p-4 sm:p-6">
+          <section className="cal sheet mt-6 p-4 max-sm:px-0 sm:p-6">
             <h2 className="text-xl font-semibold">All checks</h2>
             <ul className="mt-2 border-t-2 border-ink sm:hidden print:hidden">
               {[...h].reverse().map((e, i) => (
-                <li key={i} className="border-b-2 border-rule py-3">
+                <li key={i} className="flex items-start gap-3 border-b-2 border-rule py-3">
+                  <Leaf iso={e.at} small />
+                  <div className="min-w-0">
                   <p className="font-bold">{longDate(e.at)}</p>
                   <p>Chair stands: {e.chairStands === null ? "not done" : <span className="num">{e.usedArms ? "0 (arms)" : e.chairStands}</span>} · balance: {e.balance.every((b) => b === null) ? "not done" : `${positionsHeld(e.balance)} of 4`}{typeof e.tug === "number" && <> · walking test: <span className="num">{e.tug.toFixed(1)}</span> s</>}</p>
                   <p className="text-muted">Questions answered yes: <span className="num">{Object.values(e.answers).filter((x) => x === true).length}</span> of 3 · results to discuss: <span className="num">{e.flags}</span></p>
                   {(() => { const l = levelFromCheck(e); return l ? <p>Activity plan: {LEVELS[l].name.toLowerCase()}</p> : null; })()}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -106,7 +121,7 @@ export default function History() {
               <caption className="sr-only">Every saved check, newest first</caption>
               <thead><tr className="border-b-2 border-ink"><th className="py-2 pr-3 font-semibold">Date</th><th className="pr-3 font-semibold">Questions (yes)</th><th className="pr-3 font-semibold">Chair stands</th><th className="pr-3 font-semibold">Balance positions held</th><th className="pr-3 font-semibold">Walking test</th><th className="pr-3 font-semibold">Results to discuss</th><th className="font-semibold">Activity plan</th></tr></thead>
               <tbody>{[...h].reverse().map((e, i) => (
-                <tr key={i} className="border-b-2 border-rule"><td className="py-2 pr-3 whitespace-nowrap">{longDate(e.at)}</td><td className="pr-3">{Object.values(e.answers).filter((x) => x === true).length} of 3</td><td className="pr-3">{e.chairStands === null ? "not done" : <span className="num">{e.usedArms ? "0 (arms)" : e.chairStands}</span>}</td><td className="pr-3">{e.balance.every((b) => b === null) ? "not done" : `${positionsHeld(e.balance)} of 4`}</td><td className="pr-3">{typeof e.tug === "number" ? <><span className="num">{e.tug.toFixed(1)}</span> s</> : "not done"}</td><td className="num pr-3">{e.flags}</td><td>{(() => { const l = levelFromCheck(e); return l ? LEVELS[l].name : "–"; })()}</td></tr>
+                <tr key={i} className="border-b-2 border-rule"><td className="py-2 pr-3 whitespace-nowrap"><span className="flex items-center gap-3"><Leaf iso={e.at} small /><span className="sr-only print:not-sr-only print:whitespace-nowrap">{longDate(e.at)}</span></span></td><td className="pr-3">{Object.values(e.answers).filter((x) => x === true).length} of 3</td><td className="pr-3">{e.chairStands === null ? "not done" : <span className="num">{e.usedArms ? "0 (arms)" : e.chairStands}</span>}</td><td className="pr-3">{e.balance.every((b) => b === null) ? "not done" : `${positionsHeld(e.balance)} of 4`}</td><td className="pr-3">{typeof e.tug === "number" ? <><span className="num">{e.tug.toFixed(1)}</span> s</> : "not done"}</td><td className="num pr-3">{e.flags}</td><td>{(() => { const l = levelFromCheck(e); return l ? LEVELS[l].name : "–"; })()}</td></tr>
               ))}</tbody>
             </table>
             <div className="no-print mt-4 flex flex-wrap gap-3">
